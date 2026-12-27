@@ -12,3 +12,4 @@ theme/ref-*
 # marketing renders, kept local
 brand/
 .vercel
+*.tsbuildinfo
