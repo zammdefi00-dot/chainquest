@@ -140,8 +140,11 @@ function QuestView({ q, scanStep }: { q: Quest; scanStep: number | null }) {
                           </div>
                           <b style={{ fontSize: 16 }}>{reachable ? s.title : s.sealed ? "Sealed" : s.title}</b>
                         </div>
-                        <span className="xp" style={{ fontSize: 13 }}>
-                          +{stepXp(q)} XP
+                        <span className="row" style={{ gap: 8 }}>
+                          {isCurrent && st.state !== "pending" ? <span className="your-turn">Your turn</span> : null}
+                          <span className="xp" style={{ fontSize: 13 }}>
+                            +{stepXp(q)} XP
+                          </span>
                         </span>
                       </div>
                       {reachable ? (
@@ -309,6 +312,7 @@ function StepBody({
   };
 
   const tryAnswer = () => {
+    if (!w.signer) return w.openPicker(true); // keep what they typed; connect first
     if (!step.lock || !normalize(guess)) return;
     if (!opens(step.lock, q.id, index, guess)) {
       setWrong(true);
@@ -397,34 +401,43 @@ function StepBody({
           ) : null}
           {step.kind === "answer" || step.kind === "qr" ? (
             <form
-              className="row wrap"
+              className="answer-box"
               onSubmit={(e) => {
                 e.preventDefault();
                 tryAnswer();
               }}
             >
-              <input
-                className="input"
-                style={{ flex: "1 1 220px" }}
-                placeholder={step.kind === "qr" ? "Code printed under the QR, e.g. K7QM-4XHT-9WPA" : "Your answer"}
-                value={guess}
-                onChange={(e) => {
-                  setGuess(e.target.value);
-                  setWrong(false);
-                }}
-                autoCapitalize="off"
-                autoComplete="off"
-                spellCheck={false}
-              />
-              <button className="btn primary" disabled={!!busy || !normalize(guess)}>
-                {busy ? <Spinner /> : <I.key />} {noWallet ? "Connect to answer" : "Prove it"}
-              </button>
-              {wrong ? <span className="chip bad">That's not it. Check the spelling and try again.</span> : null}
-              {step.kind === "qr" ? (
-                <div className="faint" style={{ fontSize: 13, width: "100%" }}>
-                  Scan the QR with your phone camera and it opens here with the code filled in.
+              <label className="answer-label" htmlFor={`answer-${index}`}>
+                <I.key /> {step.kind === "qr" ? "Enter the code" : "Your answer"}
+              </label>
+              <div className="answer-row">
+                <input
+                  id={`answer-${index}`}
+                  className="input answer-input"
+                  placeholder={step.kind === "qr" ? "Code under the QR, e.g. K7QM-4XHT-9WPA" : "Type your answer here"}
+                  value={guess}
+                  onChange={(e) => {
+                    setGuess(e.target.value);
+                    setWrong(false);
+                  }}
+                  autoCapitalize="off"
+                  autoComplete="off"
+                  spellCheck={false}
+                  enterKeyHint="send"
+                />
+                <button className="btn primary answer-go" disabled={!!busy || (!noWallet && !normalize(guess))}>
+                  {busy ? <Spinner /> : <I.check />} {noWallet ? "Connect to answer" : "Submit"}
+                </button>
+              </div>
+              {wrong ? (
+                <span className="chip bad">That's not it. Check the spelling and try again.</span>
+              ) : (
+                <div className="answer-help">
+                  {step.kind === "qr"
+                    ? "Scan the QR with your phone camera and it opens here with the code filled in."
+                    : "Capitals and spaces don't matter. Wrong guesses are free."}
                 </div>
-              ) : null}
+              )}
             </form>
           ) : null}
           {step.kind === "place" ? (
