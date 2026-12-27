@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useData } from "../chain/data";
 import { short } from "../chain/net";
@@ -21,6 +22,8 @@ const CRUMB: Record<string, string> = { "": "Hub", quests: "Quest board", create
 
 export function Shell() {
   const loc = useLocation();
+  // A new page starts at the top, not wherever the last page was scrolled to.
+  useEffect(() => window.scrollTo(0, 0), [loc.pathname]);
   const { loading, synced, players } = useData();
   const w = useWallet();
   const me = w.address ? players.get(w.address) : undefined;
