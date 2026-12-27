@@ -1,1 +1,21 @@
-{ "rewrites": [{ "source": "/((?!assets/|api/|sigil.svg).*)", "destination": "/index.html" }] }
+{
+  "rewrites": [
+    {
+      "source": "/((?!assets/|api/|sigil.svg).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.iqchainquest.tech"
+        }
+      ],
+      "destination": "https://iqchainquest.tech/:path*",
+      "permanent": true
+    }
+  ]
+}

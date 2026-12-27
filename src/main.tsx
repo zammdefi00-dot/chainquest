@@ -20,8 +20,9 @@ import { Quests } from "./pages/Quests";
 import { Toasts } from "./ui/kit";
 import { Shell } from "./ui/Shell";
 import { WalletProvider } from "./wallet/wallet";
+import { moveHome } from "./move";
 
-createRoot(document.getElementById("root")!).render(
+if (!moveHome()) createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <WalletProvider>
