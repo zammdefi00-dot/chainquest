@@ -39,13 +39,16 @@ const seed = (s: string) => iqlabs.utils.toSeedBytes(s);
 export const rootPda = () => iqlabs.contract.getDbRootPda(seed(DB), iqlabs.contract.PROGRAM_ID);
 export const tablePda = (t: TableKey) => iqlabs.contract.getTablePda(rootPda(), seed(TABLES[t].seed), iqlabs.contract.PROGRAM_ID);
 
-async function withRetry<T>(fn: () => Promise<T>, tries = 5): Promise<T> {
+const isBusy = (err: unknown) => /429|too many|timeout|fetch|network|503|502/i.test(String(err));
+
+/** Retries a call. With onlyBusy, gives up at once on errors that aren't the network being busy. */
+async function withRetry<T>(fn: () => Promise<T>, tries = 5, onlyBusy = false): Promise<T> {
   for (let i = 0; ; i++) {
     try {
       return await fn();
     } catch (err) {
-      if (i >= tries - 1) throw err;
-      const busy = /429|too many|timeout|fetch/i.test(String(err));
+      const busy = isBusy(err);
+      if (i >= tries - 1 || (onlyBusy && !busy)) throw err;
       await sleep((busy ? 1500 : 600) * (i + 1));
     }
   }
@@ -63,8 +66,9 @@ async function readRow(sig: string): Promise<RawRow | null> {
   if (!tx || tx.meta?.err) return null;
   let data: string | null = null;
   try {
-    ({ data } = await iqlabs.reader.readUserInventoryCodeInFromTx(tx, { maxRps: 3, maxConcurrency: 2 }));
-  } catch {
+    ({ data } = await withRetry(() => iqlabs.reader.readUserInventoryCodeInFromTx(tx, { maxRps: 3, maxConcurrency: 2 }), 4, true));
+  } catch (err) {
+    if (isBusy(err)) throw err; // try again on the next refresh, don't mark it as "not a row"
     return null; // the table's creation, or another instruction that isn't a row
   }
   if (!data) return null;
@@ -77,9 +81,45 @@ async function readRow(sig: string): Promise<RawRow | null> {
   }
 }
 
+/**
+ * A copy of each table ships with the site (public/snapshot, made by `npm run snapshot`), so a
+ * first visit shows everything at once instead of reading every row from Solana. It is only used
+ * when it is at least as new as what this browser already has; newer rows still come from Solana.
+ */
+async function fromSnapshot(t: TableKey, cache: Cache): Promise<Cache> {
+  if (typeof window === "undefined") return cache;
+  try {
+    const res = await fetch(`/snapshot/${t}.json`, { cache: "no-cache" });
+    if (!res.ok) return cache;
+    const snap = (await res.json()) as Cache;
+    if (snap?.v !== 1 || !Array.isArray(snap.rows) || !snap.newest) return cache;
+    const has = new Set([...snap.rows.map((r) => r.tx), ...(snap.skip ?? [])]);
+    if (cache.newest && !has.has(cache.newest)) return cache; // this browser is already ahead
+    const local = new Set(cache.local ?? []);
+    const mine = cache.rows.filter((r) => local.has(r.tx) && !has.has(r.tx));
+    if (cache.newest === snap.newest && !mine.length) return cache;
+    const next: Cache = { v: 1, newest: snap.newest, rows: [...snap.rows, ...mine], skip: snap.skip ?? [], local: mine.map((r) => r.tx) };
+    writeCache(t, next);
+    return next;
+  } catch {
+    return cache;
+  }
+}
+
+/** Shows a table from this browser's cache or the shipped snapshot, without touching Solana. */
+export async function primeTable(t: TableKey, onRows?: (rows: RawRow[]) => void): Promise<void> {
+  const cache = readCache(t);
+  if (cache.rows.length) onRows?.(cache.rows);
+  const next = await fromSnapshot(t, cache);
+  if (next !== cache) onRows?.(next.rows);
+}
+
+/** How many rows are read from Solana at the same time. */
+const PARALLEL = 4;
+
 /** Every row of a table, oldest first. Calls back as new rows arrive so pages can fill in progressively. */
 export async function loadTable(t: TableKey, onRows?: (rows: RawRow[]) => void): Promise<RawRow[]> {
-  const cache = readCache(t);
+  const cache = await fromSnapshot(t, readCache(t));
   if (cache.rows.length) onRows?.(cache.rows);
   const pda = tablePda(t);
   // Rows we wrote ourselves are shown at once but re-read from Solana, which has the true time.
@@ -105,19 +145,26 @@ export async function loadTable(t: TableKey, onRows?: (rows: RawRow[]) => void):
   if (!fresh.length) return cache.rows;
 
   const ordered = fresh.reverse(); // oldest first
-  for (const sig of ordered) {
-    const row = await readRow(sig).catch(() => undefined);
-    if (row === undefined) break; // network trouble: keep what we have, try the rest next time
-    if (row) {
-      const at = cache.rows.findIndex((r) => r.tx === sig);
-      if (at >= 0) cache.rows[at] = row;
-      else cache.rows.push(row);
-    } else cache.skip.push(sig);
-    cache.local = (cache.local ?? []).filter((tx) => tx !== sig);
-    cache.newest = sig;
+  // Read a few rows at a time, but keep them in order so `newest` never skips past a gap.
+  for (let i = 0; i < ordered.length; i += PARALLEL) {
+    const batch = ordered.slice(i, i + PARALLEL);
+    const got = await Promise.all(batch.map((sig) => readRow(sig).catch(() => undefined)));
+    let stop = false;
+    batch.forEach((sig, j) => {
+      if (stop) return;
+      const row = got[j];
+      if (row === undefined) return void (stop = true); // network trouble: keep what we have, try the rest next time
+      if (row) {
+        const at = cache.rows.findIndex((r) => r.tx === sig);
+        if (at >= 0) cache.rows[at] = row;
+        else cache.rows.push(row);
+      } else cache.skip.push(sig);
+      cache.local = (cache.local ?? []).filter((tx) => tx !== sig);
+      cache.newest = sig;
+    });
     writeCache(t, cache);
     onRows?.(cache.rows);
-    await sleep(120);
+    if (stop) break;
   }
   return cache.rows;
 }

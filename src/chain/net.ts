@@ -30,7 +30,7 @@ export function friendly(err: unknown): string {
   const m = err instanceof Error ? err.message : String(err ?? "");
   if (/reject|denied|cancel/i.test(m)) return "You cancelled in your wallet.";
   if (/429|too many requests/i.test(m)) return "Solana is busy right now. Try again in a moment.";
-  if (/insufficient|lamports|0x1\b|debit an account|prior credit|AccountNotFound/i.test(m)) {
+  if (/insufficient|lamports|0x1\b|debit an account|prior credit|AccountNotFound|pay transaction fees/i.test(m)) {
     if (typeof window !== "undefined") window.dispatchEvent(new Event("cq:need-fuel"));
     return "Your wallet needed a little devnet SOL. We're adding some now. Try again in a few seconds.";
   }

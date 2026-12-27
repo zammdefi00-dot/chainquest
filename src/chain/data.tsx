@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { latestPlayers, toPlayer, toProof, toQuest, toReview, uniqueQuests } from "./model";
 import { friendly } from "./net";
 import { tally, type Ledger } from "./score";
-import { existingTables, loadTable, type RawRow } from "./store";
+import { existingTables, loadTable, primeTable, type RawRow } from "./store";
 import type { Player, Proof, Quest, Review } from "./types";
 
 type Data = {
@@ -36,10 +36,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
     try {
       // Quests first: they're what people see first.
       const order = ["quests", "players", "reviews", "proofs"] as const;
-      const live = await existingTables([...order]);
+      const show = (t: (typeof order)[number]) => (rows: RawRow[]) => setRaw((cur) => ({ ...cur, [t]: [...rows] }));
+      // Everything we already have (this browser's cache or the site's snapshot) shows at once.
+      const [live] = await Promise.all([existingTables([...order]), ...order.map((t) => primeTable(t, show(t)))]);
       for (const t of order) {
         if (!live.has(t)) continue;
-        await loadTable(t, (rows) => setRaw((cur) => ({ ...cur, [t]: [...rows] })));
+        await loadTable(t, show(t));
       }
       setError(null);
       setSynced(true);
