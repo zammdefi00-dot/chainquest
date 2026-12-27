@@ -1179,3 +1179,7 @@ h3 { letter-spacing: 0.06em; }
   .answer-box { padding: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .your-turn, .answer-input { animation: none; } }
+/* answer area sits straight in the step card, no extra box */
+.answer-box { padding: 0; border: 0; border-radius: 0; background: none; margin-top: 16px; }
+@media (max-width: 560px) { .answer-box { padding: 0; } }
+.path-section { padding: 6px 0 0; }

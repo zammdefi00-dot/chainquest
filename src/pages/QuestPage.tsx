@@ -113,7 +113,7 @@ function QuestView({ q, scanStep }: { q: Quest; scanStep: number | null }) {
             </div>
           ) : null}
 
-          <div className="panel">
+          <div className="path-section">
             <div className="panel-head">
               <h3>The path</h3>
               <span className="faint" style={{ fontSize: 13 }}>
