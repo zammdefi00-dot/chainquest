@@ -2,8 +2,8 @@
 // The faucet key lives only in the hosting environment (CQ_FAUCET_KEY), never in the repo.
 import { Connection, Keypair, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
 
-const AMOUNT = Math.round(0.02 * LAMPORTS_PER_SOL);
-const LOW = Math.round(0.005 * LAMPORTS_PER_SOL);
+const AMOUNT = Math.round(0.05 * LAMPORTS_PER_SOL); // first IQ Labs write sets up the user account (~0.027 SOL once)
+const LOW = Math.round(0.03 * LAMPORTS_PER_SOL);
 const PER_IP_PER_HOUR = 3;
 const byIp = new Map<string, number[]>();
 const recent = new Map<string, number>(); // wallet -> last drip, stops double requests

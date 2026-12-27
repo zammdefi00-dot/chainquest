@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useWallet } from "../wallet/wallet";
 import { useToast } from "./kit";
 
-const LOW = 0.005;
+const LOW = 0.03;
 
 /** Quietly tops up a new player's empty devnet wallet so their first answer just works. */
 export function Fuel() {
