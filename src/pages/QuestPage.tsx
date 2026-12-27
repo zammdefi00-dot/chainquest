@@ -419,7 +419,7 @@ function StepBody({
               <button className="btn primary" disabled={!!busy || !normalize(guess)}>
                 {busy ? <Spinner /> : <I.key />} {noWallet ? "Connect to answer" : "Prove it"}
               </button>
-              {wrong ? <span className="chip bad">Not quite. Try again.</span> : null}
+              {wrong ? <span className="chip bad">That's not it. Check the spelling and try again.</span> : null}
               {step.kind === "qr" ? (
                 <div className="faint" style={{ fontSize: 13, width: "100%" }}>
                   Scan the QR with your phone camera and it opens here with the code filled in.
