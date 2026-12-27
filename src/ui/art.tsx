@@ -31,34 +31,10 @@ const uid = (s: string) => s.replace(/[^a-zA-Z0-9]/g, "");
 export const festive = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 7);
 
 export function Sigil({ size = 46, className, hat = festive() }: { size?: number; className?: string; hat?: boolean }) {
-  const id = uid(useId());
+  // The emblem art (crossed blades and an emerald) lives in /emblem.svg, so its filters never clash with the page.
   return (
     <svg viewBox={hat ? "0 -14 64 78" : "0 0 64 64"} width={size} height={hat ? size * (78 / 64) : size} className={className} aria-label="ChainQuest" style={{ overflow: "visible" }}>
-      <defs>
-        <linearGradient id={`g${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f6dc93" />
-          <stop offset="0.5" stopColor="#d9a441" />
-          <stop offset="1" stopColor="#7a5a20" />
-        </linearGradient>
-        <linearGradient id={`e${id}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#8dffc4" />
-          <stop offset="0.5" stopColor="#1fd67a" />
-          <stop offset="1" stopColor="#0a6b3c" />
-        </linearGradient>
-        <radialGradient id={`h${id}`}>
-          <stop offset="0" stopColor="#1fd67a" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#1fd67a" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="32" cy="32" r="30" fill={`url(#h${id})`} />
-      <circle cx="32" cy="32" r="21" fill="#0b1114" stroke={`url(#g${id})`} strokeWidth="2.4" />
-      <circle cx="32" cy="32" r="17" fill="none" stroke="#d9a441" strokeOpacity="0.35" strokeWidth="1" strokeDasharray="2 3" />
-      {/* compass points */}
-      <path d="M32 2 35 24 32 28 29 24Z M32 62 29 40 32 36 35 40Z M2 32 24 29 28 32 24 35Z M62 32 40 35 36 32 40 29Z" fill={`url(#g${id})`} />
-      {/* the gem */}
-      <path d="M32 19 42 32 32 45 22 32Z" fill={`url(#e${id})`} />
-      <path d="M32 19 42 32H22Z" fill="#fff" fillOpacity="0.28" />
-      <path d="M32 19v26M22 32h20" stroke="#04140b" strokeOpacity="0.35" strokeWidth="0.8" />
+      <image href="/emblem.svg" x="0" y="0" width="64" height="64" />
       {hat ? <SantaHat /> : null}
     </svg>
   );
@@ -68,7 +44,7 @@ export function Sigil({ size = 46, className, hat = festive() }: { size?: number
 function SantaHat() {
   const id = uid(useId());
   return (
-    <g className="santa" transform="translate(34 13) rotate(-14)">
+    <g className="santa" transform="translate(34 12) rotate(-14)">
       <defs>
         <linearGradient id={`hr${id}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#ff5a5f" />
