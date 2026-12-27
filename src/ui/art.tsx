@@ -414,7 +414,7 @@ export function ChestReal({ className, dim = false }: { className?: string; dim?
     <div className={`chest-real ${dim ? "dim" : ""} ${className ?? ""}`} aria-hidden>
       <div className="cr-glow" />
       <div className="cr-float">
-        <img src="/chest.jpg" alt="" draggable={false} />
+        <img src="/chest.webp" alt="" draggable={false} />
         {!dim ? (
           <>
             <div className="cr-light" />

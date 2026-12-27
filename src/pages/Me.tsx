@@ -95,7 +95,7 @@ export function Me() {
           return (
             <div key={l} className={`rp-step ${state}`}>
               <div className="rp-box">
-                {state === "done" ? <I.check /> : state === "locked" ? <I.lock /> : <img src="/chest.jpg" alt="" />}
+                {state === "done" ? <I.check /> : state === "locked" ? <I.lock /> : <img src="/chest.webp" alt="" />}
               </div>
               <div className="rp-gem" />
               <b>Level {l}</b>
