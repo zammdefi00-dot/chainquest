@@ -6,6 +6,7 @@ import { Crest, Sigil } from "./art";
 import { I } from "./icons";
 import { WalletPicker } from "./WalletPicker";
 import { PhonePreview } from "./PhonePreview";
+import { Fuel } from "./Fuel";
 
 const NAV = [
   { to: "/", label: "Hub", icon: I.hub, end: true },
@@ -82,6 +83,7 @@ export function Shell() {
       </nav>
       {w.pickerOpen ? <WalletPicker /> : null}
       {import.meta.env.DEV ? <PhonePreview /> : null}
+      <Fuel />
     </div>
   );
 }

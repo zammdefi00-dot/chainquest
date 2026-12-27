@@ -30,8 +30,10 @@ export function friendly(err: unknown): string {
   const m = err instanceof Error ? err.message : String(err ?? "");
   if (/reject|denied|cancel/i.test(m)) return "You cancelled in your wallet.";
   if (/429|too many requests/i.test(m)) return "Solana is busy right now. Try again in a moment.";
-  if (/insufficient|lamports|0x1\b|debit an account|prior credit|AccountNotFound/i.test(m))
-    return "Your wallet needs a little devnet SOL. Use the faucet button, then try again.";
+  if (/insufficient|lamports|0x1\b|debit an account|prior credit|AccountNotFound/i.test(m)) {
+    if (typeof window !== "undefined") window.dispatchEvent(new Event("cq:need-fuel"));
+    return "Your wallet needed a little devnet SOL. We're adding some now. Try again in a few seconds.";
+  }
   if (/failed to fetch|network|timeout/i.test(m)) return "Connection problem. Check your internet and try again.";
   if (/db_root not found|table not found/i.test(m)) return "ChainQuest's database isn't set up on this network yet.";
   return m.length > 160 ? `${m.slice(0, 160)}…` : m || "Something went wrong.";
