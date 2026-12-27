@@ -28,40 +28,12 @@ const uid = (s: string) => s.replace(/[^a-zA-Z0-9]/g, "");
 
 /** The ChainQuest mark: a compass star inside a gold ring, linked like a chain. */
 /** Christmas hat season: 1 December to 7 January. */
-export const festive = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 7);
-
-export function Sigil({ size = 46, className, hat = festive() }: { size?: number; className?: string; hat?: boolean }) {
+export function Sigil({ size = 46, className }: { size?: number; className?: string }) {
   // The emblem art (crossed blades and an emerald) lives in /emblem.svg, so its filters never clash with the page.
   return (
-    <svg viewBox={hat ? "0 -14 64 78" : "0 0 64 64"} width={size} height={hat ? size * (78 / 64) : size} className={className} aria-label="ChainQuest" style={{ overflow: "visible" }}>
+    <svg viewBox="0 0 64 64" width={size} height={size} className={className} aria-label="ChainQuest">
       <image href="/emblem.svg" x="0" y="0" width="64" height="64" />
-      {hat ? <SantaHat /> : null}
     </svg>
-  );
-}
-
-/** A Santa hat that sits tilted on top of the sigil's ring. */
-function SantaHat() {
-  const id = uid(useId());
-  return (
-    <g className="santa" transform="translate(34 12) rotate(-14)">
-      <defs>
-        <linearGradient id={`hr${id}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ff5a5f" />
-          <stop offset="1" stopColor="#b3141c" />
-        </linearGradient>
-      </defs>
-      {/* the hat body flopping to the right */}
-      <path d="M-15 0C-13 -12 -5 -22 6 -24C14 -25 21 -20 24 -12C20 -16 15 -16 12 -13C9 -9 9 -4 10 0Z" fill={`url(#hr${id})`} stroke="#5a0a0e" strokeWidth="0.8" />
-      <path d="M-10 -4C-7 -12 -1 -18 6 -20" stroke="#fff" strokeOpacity="0.25" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-      {/* fur brim */}
-      <rect x="-18" y="-3" width="31" height="8" rx="4" fill="#f4f1ea" stroke="#cfc8b8" strokeWidth="0.6" />
-      <circle cx="-12" cy="1" r="1.3" fill="#ddd6c6" />
-      <circle cx="-3" cy="2" r="1.3" fill="#ddd6c6" />
-      <circle cx="6" cy="1" r="1.3" fill="#ddd6c6" />
-      {/* pom-pom */}
-      <circle className="santa-pom" cx="24" cy="-11" r="4.6" fill="#f4f1ea" stroke="#cfc8b8" strokeWidth="0.6" />
-    </g>
   );
 }
 

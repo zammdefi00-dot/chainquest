@@ -636,7 +636,6 @@ textarea.input { min-height: 90px; resize: vertical; line-height: 1.5; }
 @keyframes shine { 0% { transform: skewX(-20deg) translateX(-60px); } 45%, 100% { transform: skewX(-20deg) translateX(320px); } }
 
 /* ---------- festive hat + "built on" ---------- */
-.santa .santa-pom { transform-box: fill-box; transform-origin: center; animation: pom 2.4s ease-in-out infinite; }
 @keyframes pom { 50% { transform: translate(1px, 1.5px); } }
 .built-on { font: 600 8.5px/1.25 var(--ui); letter-spacing: 0.14em; text-transform: uppercase; color: #17a560; text-align: center; margin: -10px 0 14px; }
 .built-on b { display: block; color: var(--emerald); font-weight: 700; letter-spacing: 0.12em; text-shadow: 0 0 10px var(--emerald-glow); }
@@ -1129,4 +1128,32 @@ textarea.input { min-height: 90px; resize: vertical; line-height: 1.5; }
 @media (max-width: 560px) {
   .page { padding: 22px 18px 110px; }
   .panel { padding: 18px; }
+}
+
+/* ---------- Bold pass: heavier type, stronger contrast ---------- */
+:root { --muted: #a9b2ad; --faint: #77837e; }
+body { font-weight: 500; }
+b, strong { font-weight: 800; }
+h1, h2, h3, .display { text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), 0 0 24px rgba(31, 214, 122, 0.12); }
+h3 { letter-spacing: 0.06em; }
+.hero-title { font-size: clamp(30px, 3.6vw, 50px); text-shadow: 0 3px 0 #000, 0 0 34px rgba(31, 214, 122, 0.22); }
+.page-title { font-size: clamp(30px, 3.4vw, 44px); }
+.eyebrow { font-weight: 800; letter-spacing: 0.24em; }
+.btn { font-weight: 800; letter-spacing: 0.01em; }
+.btn.lg { font-size: 16.5px; }
+.chip { font-weight: 700; }
+.tabs button, .rarity-dots button { font-weight: 700; }
+.qcard .title { font-size: 17px; }
+.xp { font-weight: 800; }
+.hero-stats b, .me-stat b { font-size: 28px; }
+.hero-stats span, .me-stat span { font-weight: 700; }
+.how-step h3 { font-size: 19px; }
+.how-step p, .hero-lede { font-weight: 500; }
+.mobile-nav a { font-weight: 700; }
+.input { font-weight: 500; }
+@media (max-width: 560px) {
+  .hero-title { font-size: clamp(25px, 7.2vw, 31px); }
+  .page-title { font-size: 27px; }
+  .hero-stats b, .me-stat b { font-size: 21px; }
+  .qcard .title { font-size: 15.5px; }
 }
