@@ -19,6 +19,7 @@ export const I = {
   locate: (p: P) => (<svg {...base(p)}><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>),
   scroll: (p: P) => (<svg {...base(p)}><path d="M7 4h11a2 2 0 0 1 2 2v1h-4M7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7" /><path d="M9 9h6M9 13h6M9 17h3" /></svg>),
   check: (p: P) => (<svg {...base(p)}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>),
+  xlogo: (p: P) => (<svg viewBox="0 0 24 24" width={18} height={18} fill="currentColor" aria-hidden {...p}><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z" /></svg>),
   x: (p: P) => (<svg {...base(p)}><path d="M6 6l12 12M18 6 6 18" /></svg>),
   flame: (p: P) => (<svg {...base(p)}><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.3 3.8-8.3.4 1.9 1.4 3 2.6 3.6.3-2.6 1.6-5 3.9-6.6-.3 2.6 2.7 5.2 2.7 9.4 0 4.6-2.6 8.1-6.5 8.1z" /></svg>),
   shield: (p: P) => (<svg {...base(p)}><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8 7.5 9.5 4.4-1.5 7.5-4.9 7.5-9.5V6z" /></svg>),

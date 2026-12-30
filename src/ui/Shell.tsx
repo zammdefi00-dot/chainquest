@@ -78,6 +78,19 @@ export function Shell() {
           )}
         </header>
         <Outlet />
+        <footer className="site-foot">
+          <div className="row" style={{ gap: 10 }}>
+            <Sigil size={26} />
+            <span>
+              <b>ChainQuest</b> <span className="faint">· every solve written to Solana</span>
+            </span>
+          </div>
+          <div className="row" style={{ gap: 10 }}>
+            <a className="foot-x" href="https://x.com/iqchainquest" target="_blank" rel="noreferrer" aria-label="ChainQuest on X">
+              <I.xlogo /> @iqchainquest
+            </a>
+          </div>
+        </footer>
       </div>
       <nav className="mobile-nav">
         {NAV.map((n) => (
