@@ -5,7 +5,10 @@ import { useWallet } from "../wallet/wallet";
 import { Badge, ChestReal, Crest, Emblem } from "../ui/art";
 import { I } from "../ui/icons";
 import { DailyCard } from "../ui/Daily";
-import { Empty, Progress, QuestCard, fmt, timeLeft } from "../ui/kit";
+import { Copy, Empty, Progress, QuestCard, fmt, timeLeft } from "../ui/kit";
+
+/** The ChainQuest token on Solana mainnet. */
+const TOKEN = { ca: "DLQhStV95umDfWV9byJw4wAzQPzR8VD4fbq7MhDLpump", ticker: "$IQE" };
 
 export function Hub() {
   const { quests, ledger, players, proofs, synced, nameOf } = useData();
@@ -53,6 +56,18 @@ export function Hub() {
               <Link to="/create" className="btn gold lg">
                 <I.plus /> Forge a quest
               </Link>
+            </div>
+            <div className="ca-box rise-in" style={{ ["--d" as string]: "1.35s" }}>
+              <span className="ca-tag">{TOKEN.ticker} CA</span>
+              <code className="ca-addr" title={TOKEN.ca}>
+                {TOKEN.ca}
+              </code>
+              <div className="ca-actions">
+                <Copy text={TOKEN.ca} />
+                <a className="btn sm gold" href={`https://pump.fun/coin/${TOKEN.ca}`} target="_blank" rel="noreferrer">
+                  Pump.fun <I.out />
+                </a>
+              </div>
             </div>
             <div className="hero-stats rise-in" style={{ ["--d" as string]: "1.45s" }}>
               <Stat n={quests.length} label="Quests" />

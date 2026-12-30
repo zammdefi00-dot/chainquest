@@ -1228,3 +1228,11 @@ h3 { letter-spacing: 0.06em; }
 .foot-x:hover { border-color: var(--emerald); color: var(--emerald); }
 .foot-x svg { width: 15px; height: 15px; }
 @media (max-width: 860px) { .site-foot { padding-bottom: 96px; justify-content: center; text-align: center; } }
+
+/* Token contract address in the hero */
+.ca-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px 10px 14px; border-radius: 12px; border: 1px dashed rgba(217, 164, 65, 0.55); background: rgba(14, 19, 22, 0.85); max-width: 780px; }
+.ca-tag { font: 800 12px var(--ui); letter-spacing: .16em; color: var(--gold-hi); white-space: nowrap; }
+.ca-addr { flex: 1 1 260px; min-width: 0; font: 600 13.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ca-actions { display: flex; gap: 8px; }
+.ca-actions svg { width: 14px; height: 14px; }
+@media (max-width: 520px) { .ca-addr { font-size: 12px; flex-basis: 100%; order: 3; } .ca-actions { margin-left: auto; } }
