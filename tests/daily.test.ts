@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DAILY_AUTHORITY, DAY, dailyByDay, dailyKey, fastest, streakOf, topStreaks } from "../src/chain/daily.ts";
+import { dailyKey as apiKey } from "../api/daily.ts";
 import { claim, lockFor } from "../src/chain/proof.ts";
 import { tally } from "../src/chain/score.ts";
 import type { Proof, Quest } from "../src/chain/types.ts";
@@ -23,6 +24,7 @@ test("day keys differ by day and seed", () => {
   assert.notEqual(dailyKey("s", 1), dailyKey("s", 2));
   assert.notEqual(dailyKey("s", 1), dailyKey("t", 1));
   assert.equal(dailyKey("s", 1), dailyKey("s", 1));
+  assert.equal(apiKey("seed", 20817), dailyKey("seed", 20817), "the API and the site must derive the same key");
 });
 
 test("only the daily wallet makes daily riddles", () => {
