@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
-import { compressPhoto, knownAnswers, submitPhoto, submitPlace, submitSecret, unseal } from "../chain/actions";
+import { compressPhoto, knownAnswers, openDaily, submitPhoto, submitPlace, submitSecret, unseal } from "../chain/actions";
 import { useData } from "../chain/data";
+import { DAY, isDaily, solveTime, streakOf } from "../chain/daily";
 import { explorerTx, friendly, short } from "../chain/net";
 import { metres, normalize, opens } from "../chain/proof";
 import { finishBonus, judge, stepXp } from "../chain/score";
@@ -15,8 +16,8 @@ import { NotFound } from "./NotFound";
 
 export function QuestPage() {
   const { id = "", step: scanStep } = useParams();
-  const { quests, synced } = useData();
-  const q = quests.find((x) => x.id === id);
+  const { allQuests, synced } = useData();
+  const q = allQuests.find((x) => x.id === id);
   if (!q) {
     if (!synced)
       return (
@@ -32,8 +33,9 @@ export function QuestPage() {
 }
 
 function QuestView({ q, scanStep }: { q: Quest; scanStep: number | null }) {
-  const { ledger, proofs, reviews, players, nameOf } = useData();
+  const { ledger, proofs, reviews, players, nameOf, dailies } = useData();
   const w = useWallet();
+  const daily = isDaily(q);
   const loc = useLocation();
   const stats = ledger.quests.get(q.id);
   const t = timeLeft(q);
@@ -62,6 +64,12 @@ function QuestView({ q, scanStep }: { q: Quest; scanStep: number | null }) {
   const finished = doneCount === q.steps.length;
   const rank = stats?.finishers.indexOf(w.address ?? "") ?? -1;
 
+  const solvedAt = (wallet: string) => {
+    const last = q.steps.length - 1;
+    const at = proofs.filter((p) => p.quest === q.id && p.player === wallet && p.step === last && ledger.valid.has(p.id)).map((p) => p.at);
+    return at.length ? Math.min(...at) : null;
+  };
+
   const scanCode = scanStep != null ? decodeURIComponent(loc.hash.replace(/^#/, "")) : "";
 
   return (
@@ -74,6 +82,7 @@ function QuestView({ q, scanStep }: { q: Quest; scanStep: number | null }) {
             <div className="row wrap" style={{ marginBottom: 10 }}>
               <span className="chip rarity">{cap(q.rarity)}</span>
               <span className="chip">{q.mode === "field" ? <I.pin /> : <I.globe />} {q.mode === "field" ? q.place || "In the field" : "Online"}</span>
+              {daily ? <span className="chip daily">🔥 Daily Riddle</span> : null}
               {q.arena ? (
                 <span className="chip warn">
                   <I.swords /> Arena
@@ -105,6 +114,11 @@ function QuestView({ q, scanStep }: { q: Quest; scanStep: number | null }) {
               </div>
               <div>
                 <h3>Quest complete</h3>
+                {daily && w.address ? (
+                  <div className="streak-line">
+                    <span className="flame">🔥</span> {streakOf(w.address, dailies, ledger).current}-day streak. A new riddle unlocks at 00:00 UTC.
+                  </div>
+                ) : null}
                 <div className="muted">
                   {rank === 0 ? "You were the first to finish. " : rank > 0 ? `You finished #${rank + 1}. ` : ""}
                   {fmt(q.xp + finishBonus(q))} XP earned. Your completion is recorded on Solana.
@@ -203,7 +217,7 @@ function QuestView({ q, scanStep }: { q: Quest; scanStep: number | null }) {
           </div>
 
           <div className="panel">
-            <span className="eyebrow">Finishers</span>
+            <span className="eyebrow">{daily ? "Fastest today" : "Finishers"}</span>
             <div className="stack" style={{ marginTop: 12 }}>
               {stats?.finishers.length ? (
                 stats.finishers.slice(0, 8).map((f, i) => (
@@ -214,6 +228,7 @@ function QuestView({ q, scanStep }: { q: Quest; scanStep: number | null }) {
                     <Crest n={players.get(f)?.crest ?? 0} size={30} />
                     <span className="n">{nameOf(f)}</span>
                     {f === w.address ? <span className="chip ok">you</span> : null}
+                    {daily && solvedAt(f) != null ? <span className="faint" style={{ marginLeft: "auto", fontSize: 13 }}>{solveTime(solvedAt(f)! - q.starts)}</span> : null}
                   </div>
                 ))
               ) : (
@@ -274,9 +289,31 @@ function StepBody({
   const [photo, setPhoto] = useState<{ dataUrl: string; mime: string; bytes: number } | null>(null);
   const [far, setFar] = useState<number | null>(null);
 
+  const [locked, setLocked] = useState(false);
   // Open a sealed clue with the answer to the step before it, if this browser knows it.
+  // A Daily Riddle's first clue opens with its day's key instead.
   useEffect(() => {
     if (!step.sealed) return;
+    if (index === 0 && isDaily(q)) {
+      let stop = false;
+      const tryOpen = () =>
+        openDaily(q)
+          .then((c) => {
+            if (stop) return;
+            setLocked(c === "locked");
+            setClue(c === "locked" ? null : c);
+            setSealedTried(true);
+          })
+          .catch(() => !stop && setSealedTried(true));
+      tryOpen();
+      // A riddle that hasn't unlocked yet opens by itself at midnight UTC.
+      const wait = q.starts - Date.now();
+      const id = wait > 0 && wait < DAY ? setTimeout(tryOpen, wait + 1500) : undefined;
+      return () => {
+        stop = true;
+        clearTimeout(id);
+      };
+    }
     const prev = knownAnswers(q.id)[index - 1];
     if (!prev) {
       setSealedTried(true);
@@ -354,7 +391,12 @@ function StepBody({
       {clue ? <div className="clue">{clue}</div> : null}
       {step.sealed && !clue && sealedTried ? (
         <div className="sealed-clue">
-          <I.lock /> This clue is sealed with the previous answer. Solve step {index} in this browser to read it.
+          <I.lock />{" "}
+          {index === 0 && isDaily(q)
+            ? locked
+              ? "This riddle unlocks at 00:00 UTC."
+              : "Couldn't open today's riddle. Check your connection and reload."
+            : `This clue is sealed with the previous answer. Solve step ${index} in this browser to read it.`}
         </div>
       ) : null}
       {step.kind === "place" && step.at ? (

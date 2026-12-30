@@ -4,6 +4,7 @@ import { ACHIEVEMENTS, levelOf } from "../chain/score";
 import { useWallet } from "../wallet/wallet";
 import { Badge, ChestReal, Crest, Emblem } from "../ui/art";
 import { I } from "../ui/icons";
+import { DailyCard } from "../ui/Daily";
 import { Empty, Progress, QuestCard, fmt, timeLeft } from "../ui/kit";
 
 export function Hub() {
@@ -67,6 +68,10 @@ export function Hub() {
           </div>
         </div>
       </section>
+
+      <div style={{ marginTop: 28 }}>
+        <DailyCard />
+      </div>
 
       {/* player strip */}
       {w.address ? (

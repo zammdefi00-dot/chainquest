@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { saveProfile } from "../chain/actions";
 import { useData } from "../chain/data";
+import { streakOf } from "../chain/daily";
 import { explorerAddr, friendly, short } from "../chain/net";
 import { ACHIEVEMENTS, levelOf, xpForLevel } from "../chain/score";
 import type { Quest } from "../chain/types";
@@ -14,7 +15,7 @@ type Tab = "progress" | "done" | "made";
 
 export function Me() {
   const w = useWallet();
-  const { ledger, players, quests } = useData();
+  const { ledger, players, quests, dailies } = useData();
   const [editing, setEditing] = useState(false);
   const [tab, setTab] = useState<Tab>("progress");
   const me = w.address ? ledger.players.get(w.address) : undefined;
@@ -72,6 +73,7 @@ export function Me() {
             <Stat n={me?.steps ?? 0} label="Steps" />
             <Stat n={me?.finished.length ?? 0} label="Quests" />
             <Stat n={earned} label="Badges" />
+            <Stat n={streakOf(w.address, dailies, ledger).current} label="🔥 Day streak" />
           </div>
         </div>
 

@@ -1,6 +1,7 @@
 // Everything a player or creator writes to Solana.
 import { iqlabs } from "./net";
 import { claim, lockFor, newId, normalize, qrSecret, sealKey } from "./proof";
+import { dayOf } from "./daily";
 import { inscribe, writeRow, type Signer } from "./store";
 import type { Mode, Quest, Rarity, Sealed, Step, StepKind } from "./types";
 
@@ -128,6 +129,30 @@ export async function unseal(q: Quest, index: number, prevAnswer: string): Promi
   try {
     return dec.decode(await iqlabs.crypto.passwordDecrypt(sealKey(q.id, index - 1, prevAnswer), s.salt, s.iv, s.ciphertext));
   } catch {
+    return null;
+  }
+}
+
+/** Opens a Daily Riddle with its day's key. "locked" until the day begins, null if it can't be opened. */
+export async function openDaily(q: Quest): Promise<string | "locked" | null> {
+  const s = q.steps[0]?.sealed;
+  if (!s) return q.steps[0]?.clue ?? null;
+  const day = dayOf(q.starts);
+  if (Date.now() < q.starts) return "locked"; // no need to ask: the server won't open it yet
+  const cacheKey = `cq:daily-key:${day}`;
+  let key = localStorage.getItem(cacheKey);
+  if (!key) {
+    const res = await fetch(`/api/daily?day=${day}`);
+    if (res.status === 403) return "locked";
+    if (!res.ok) return null;
+    key = ((await res.json()) as { key?: string }).key ?? null;
+    if (!key) return null;
+    localStorage.setItem(cacheKey, key);
+  }
+  try {
+    return dec.decode(await iqlabs.crypto.passwordDecrypt(key, s.salt, s.iv, s.ciphertext));
+  } catch {
+    localStorage.removeItem(cacheKey);
     return null;
   }
 }

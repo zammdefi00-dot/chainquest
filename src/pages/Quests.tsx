@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useData } from "../chain/data";
+import { DailyCard } from "../ui/Daily";
 import { RARITIES, type Rarity } from "../chain/types";
 import { RARITY_COLOR } from "../ui/art";
 import { I } from "../ui/icons";
@@ -77,6 +78,10 @@ export function Quests() {
           <I.plus /> Forge a quest
         </Link>
       </header>
+
+      <div style={{ marginBottom: 22 }}>
+        <DailyCard />
+      </div>
 
       <div className="toolbar">
         <label className="search">

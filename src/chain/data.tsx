@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { dailyByDay, isDaily } from "./daily";
 import { latestPlayers, toPlayer, toProof, toQuest, toReview, uniqueQuests } from "./model";
 import { friendly } from "./net";
 import { tally, type Ledger } from "./score";
@@ -6,7 +7,12 @@ import { existingTables, loadTable, primeTable, type RawRow } from "./store";
 import type { Player, Proof, Quest, Review } from "./types";
 
 type Data = {
+  /** Every quest except Daily Riddles, for the lists. */
   quests: Quest[];
+  /** Every quest, Daily Riddles included. */
+  allQuests: Quest[];
+  /** Daily Riddles by UTC day. */
+  dailies: Map<number, Quest>;
   proofs: Proof[];
   players: Map<string, Player>;
   reviews: Review[];
@@ -60,13 +66,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   const value = useMemo<Data>(() => {
-    const quests = uniqueQuests(keep(raw.quests, toQuest));
+    const allQuests = uniqueQuests(keep(raw.quests, toQuest));
+    const quests = allQuests.filter((q) => !isDaily(q));
+    const dailies = dailyByDay(allQuests);
     const proofs = keep(raw.proofs, toProof);
     const players = latestPlayers(keep(raw.players, toPlayer));
     const reviews = keep(raw.reviews, toReview);
-    const ledger = tally(quests, proofs, reviews, (w) => players.get(w)?.team ?? "");
+    const ledger = tally(allQuests, proofs, reviews, (w) => players.get(w)?.team ?? "");
     const nameOf = (w: string) => players.get(w)?.name || `${w.slice(0, 4)}…${w.slice(-4)}`;
-    return { quests, proofs, players, reviews, ledger, loading, synced, error, refresh, nameOf };
+    return { quests, allQuests, dailies, proofs, players, reviews, ledger, loading, synced, error, refresh, nameOf };
   }, [raw, loading, synced, error, refresh]);
 
   return <DataCtx.Provider value={value}>{children}</DataCtx.Provider>;
