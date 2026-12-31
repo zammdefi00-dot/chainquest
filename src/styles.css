@@ -1471,3 +1471,34 @@ svg.flame-big.lit { color: var(--ember); fill: rgba(255, 122, 61, .22); }
   .btn.lg { padding: 0 12px; }
   .btn.sm { padding: 0 8px; }
 }
+
+/* ---------- Admin ---------- */
+.ad-gate { max-width: 360px; margin: 60px auto; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.ad-gate .input { width: 100%; }
+.ad { max-width: 1100px; }
+.ad-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.ad-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 24px; }
+.ad-big { padding: 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.ad-big b { font: 400 30px var(--display); }
+.ad-big.gold { border-color: rgba(217, 164, 65, .45); }
+.ad-big.gold b { color: var(--gold-hi); }
+.ad-big span { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+.ad-big small { font-size: 12.5px; color: var(--emerald); margin-top: 4px; }
+.ad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
+.ad h3 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 14px; }
+.ad-bars { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; height: 160px; align-items: end; }
+.ad-bars > div { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+.ad-bars i { width: 100%; min-height: 2px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, var(--emerald), var(--emerald-deep)); }
+.ad-bars i.g { background: linear-gradient(180deg, var(--gold-hi), var(--gold)); }
+.ad-bars em { font-style: normal; font-size: 11px; color: var(--muted); }
+.ad-bars span { font-size: 10.5px; color: var(--faint); }
+.ad-list { display: flex; flex-direction: column; }
+.ad-list > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.ad-list > div:last-child { border-bottom: 0; }
+.ad-list .chip { margin-left: 6px; font-size: 10.5px; padding: 1px 6px; }
+.ad-kind { display: inline-block; min-width: 64px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-hi); }
+@media (max-width: 760px) {
+  .ad-stats { grid-template-columns: 1fr 1fr; }
+  .ad-grid { grid-template-columns: 1fr; }
+  .ad-big b { font-size: 24px; }
+}
