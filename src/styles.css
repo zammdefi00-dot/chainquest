@@ -1343,3 +1343,63 @@ button.link { background: none; border: 0; padding: 0; cursor: pointer; font: in
   .mp-stats { gap: 6px; }
 }
 @media (max-width: 560px) { .qp-rewards > span + span::before { display: none; } .qp-rewards { gap: 4px 12px; } }
+
+/* ---------- Site-wide: smaller type, more breathing room ---------- */
+body { font-size: 14.5px; line-height: 1.6; }
+h1 { font-size: clamp(26px, 3.6vw, 44px); line-height: 1.12; }
+h2 { font-size: clamp(18px, 1.9vw, 24px); line-height: 1.2; }
+h3 { font-size: 15px; }
+.page { padding: 36px 40px 48px; }
+.panel { padding: 24px; }
+.panel-head { margin-bottom: 18px; }
+.grid { gap: 22px; }
+.stack { gap: 14px; }
+.stack.lg { gap: 30px; }
+.hero-title { font-size: clamp(26px, 3vw, 40px); line-height: 1.12; }
+.page-title { font-size: clamp(22px, 2.6vw, 32px); margin-bottom: 8px; }
+.btn.lg { min-height: 50px; font-size: 15px; }
+.quest-grid { gap: 22px; }
+.qcard .title { font-size: 15.5px; }
+.qcard .body { padding: 16px 18px 18px; gap: 10px; }
+.chip { font-size: 12px; }
+.tabs { gap: 10px; }
+.daily-lists { gap: 32px; }
+/* quest page */
+.qp-hero-in h1 { font-size: clamp(22px, 3.2vw, 30px); }
+.qp-blurb { font-size: 14.5px; line-height: 1.65; margin-top: 20px; }
+.qp-rewards { margin-top: 16px; font-size: 13px; }
+.qp-rewards .xp { font-size: 14px; }
+.qp-steps { margin-top: 30px; }
+.qp-h { margin-bottom: 14px; }
+.qp-h h3 { font-size: 13px; letter-spacing: .14em; }
+.qp-steps .node { padding-bottom: 14px; }
+.qp-steps .node .card { padding: 20px 22px; }
+.qp-steps .node .card b { font-size: 15px !important; }
+.qp-sec { margin-top: 34px; padding-top: 26px; }
+.qp-next { gap: 10px; }
+.qp-mini { padding: 10px 14px 10px 10px; }
+.qp-mini .body b { font-size: 14px; }
+.qp-foot { margin-top: 34px; }
+.clue { font-size: 14.5px; line-height: 1.65; padding: 14px 16px; margin-top: 14px; }
+.answer-input { height: 50px; font-size: 15.5px; }
+.answer-go { height: 50px; font-size: 15px; }
+.answer-box { gap: 12px; margin-top: 20px; }
+/* profile */
+.mp-name h1 { font-size: clamp(22px, 3vw, 30px); }
+.mp-stats { gap: 12px; margin-top: 26px; }
+.mp-stats .me-stat { padding: 14px 10px; }
+.mp-stats .me-stat b { font-size: 19px; }
+.mp-sec { margin-top: 34px; }
+.mp-wallet { margin-top: 40px; padding-top: 20px; }
+@media (max-width: 560px) {
+  .page { padding: 24px 20px 40px; }
+  .panel { padding: 18px; }
+  h1 { font-size: clamp(22px, 6.4vw, 28px); }
+  .hero-title { font-size: clamp(22px, 6.4vw, 27px); }
+  .qp-hero-in h1 { font-size: 22px; }
+  .qp-steps .node .card { padding: 18px; }
+  .qcard .title { font-size: 14.5px; }
+  .quest-grid { gap: 18px; }
+  .mp-stats .me-stat b { font-size: 17px; }
+}
+@media (max-width: 560px) { .qcard .art { aspect-ratio: 2.4 / 1; } }
