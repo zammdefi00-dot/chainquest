@@ -88,7 +88,7 @@ function QuestView({ q, scanStep }: { q: Quest; scanStep: number | null }) {
         <div className="qp-hero-in">
           <div className="row wrap" style={{ gap: 6 }}>
             <span className="chip rarity">{cap(q.rarity)}</span>
-            {daily ? <span className="chip daily">🔥 Daily Riddle</span> : <span className="chip">{q.mode === "field" ? <I.pin /> : <I.globe />} {q.mode === "field" ? q.place || "In the field" : "Online"}</span>}
+            {daily ? <span className="chip daily"><I.flame /> Daily Riddle</span> : <span className="chip">{q.mode === "field" ? <I.pin /> : <I.globe />} {q.mode === "field" ? q.place || "In the field" : "Online"}</span>}
             {q.arena ? (
               <span className="chip warn">
                 <I.swords /> Arena
@@ -122,7 +122,7 @@ function QuestView({ q, scanStep }: { q: Quest; scanStep: number | null }) {
             <b>Quest complete · {fmt(q.xp + finishBonus(q))} XP earned</b>
             <div className="muted" style={{ fontSize: 14 }}>
               {rank === 0 ? "You were the first to finish. " : rank > 0 ? `You finished #${rank + 1}. ` : ""}
-              {daily && w.address ? `🔥 ${streakOf(w.address, dailies, ledger).current}-day streak. Next riddle at 00:00 UTC.` : "Recorded on Solana."}
+              {daily && w.address ? <><I.flame className="ico-flame" /> {streakOf(w.address, dailies, ledger).current}-day streak. Next riddle at 00:00 UTC.</> : "Recorded on Solana."}
             </div>
           </div>
         </div>
@@ -208,7 +208,7 @@ function QuestView({ q, scanStep }: { q: Quest; scanStep: number | null }) {
                 <div className="body">
                   <b>{x.title}</b>
                   <span className="faint">
-                    {isDaily(x) ? "🔥 Daily Riddle" : `${x.steps.length} ${x.steps.length === 1 ? "step" : "steps"}`} · {timeLeft(x).label}
+                    {isDaily(x) ? <><I.flame className="ico-flame" /> Daily Riddle</> : `${x.steps.length} ${x.steps.length === 1 ? "step" : "steps"}`} · {timeLeft(x).label}
                   </span>
                 </div>
                 <span className="xp">+{fmt(x.xp + finishBonus(x))}</span>

@@ -41,7 +41,7 @@ export function DailyCard() {
     <section className="daily panel">
       <div className="daily-main">
         <div className="stack" style={{ gap: 10 }}>
-          <span className="eyebrow">🔥 Daily Riddle{q ? ` · ${dayLabel(today)}` : ""}</span>
+          <span className="eyebrow"><I.flame className="ico-flame" /> Daily Riddle{q ? ` · ${dayLabel(today)}` : ""}</span>
           <h2 style={{ margin: 0 }}>{q ? (myTime ? "Solved. See you tomorrow." : "Today's riddle is live") : "The first riddle is coming"}</h2>
           <p className="muted" style={{ margin: 0 }}>
             One riddle for everyone, every day. Solve it before midnight UTC to keep your streak alive. Every solve is written to Solana.
@@ -52,7 +52,7 @@ export function DailyCard() {
                 <I.key /> Solve today's riddle
               </Link>
             ) : null}
-            {myTime ? <span className="chip ok">✓ Solved in {solveTime(myTime.ms)}</span> : null}
+            {myTime ? <span className="chip ok"><I.check /> Solved in {solveTime(myTime.ms)}</span> : null}
             <div className="daily-clock">
               <span className="faint">{q ? "Next riddle in" : "Unlocks in"}</span>
               <b>{clock(nextUnlock - now)}</b>
@@ -60,7 +60,7 @@ export function DailyCard() {
           </div>
         </div>
         <div className="daily-streak">
-          <span className={`flame-big ${mine?.current ? "lit" : ""}`}>🔥</span>
+          <I.flame className={`flame-big ${mine?.current ? "lit" : ""}`} />
           <b>{mine?.current ?? 0}</b>
           <span className="faint">{mine ? `day streak${mine.best > mine.current ? ` · best ${mine.best}` : ""}` : "Connect to start a streak"}</span>
           {mine && q && !mine.today && mine.current > 0 ? <span className="chip warn">Solve today to keep it</span> : null}
@@ -98,7 +98,7 @@ export function DailyCard() {
                 </span>
                 <Crest n={players.get(s.wallet)?.crest ?? 0} size={26} />
                 <span className="n">{nameOf(s.wallet)}</span>
-                <span style={{ marginLeft: "auto", fontSize: 13 }}>🔥 {s.streak.current}</span>
+                <span style={{ marginLeft: "auto", fontSize: 13 }}><I.flame className="ico-flame" /> {s.streak.current}</span>
               </div>
             ))
           ) : (
