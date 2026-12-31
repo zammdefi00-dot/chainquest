@@ -1,5 +1,4 @@
-import { useLoginWithOAuth } from "@privy-io/react-auth";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { GoogleMark } from "../wallet/google";
 import { useWallet } from "../wallet/wallet";
 import { I } from "./icons";
@@ -13,8 +12,7 @@ const PERKS = [
 /** ChainQuest's own sign-in window: one tap sends the player straight to Google. */
 export function SignIn() {
   const w = useWallet();
-  const [err, setErr] = useState<string | null>(null);
-  const { initOAuth, loading } = useLoginWithOAuth({ onError: () => setErr("Google sign-in didn't finish. Please try again.") });
+  const { signIn, loading, error: err } = w.google;
   const close = () => w.openPicker(false);
 
   useEffect(() => {
@@ -23,15 +21,6 @@ export function SignIn() {
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const go = async () => {
-    setErr(null);
-    try {
-      await initOAuth({ provider: "google" });
-    } catch {
-      setErr("Couldn't reach Google. Check your connection and try again.");
-    }
-  };
 
   return (
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && close()}>
@@ -60,7 +49,7 @@ export function SignIn() {
               </li>
             ))}
           </ul>
-          <button className="si-google" onClick={go} disabled={loading}>
+          <button className="si-google" onClick={signIn} disabled={loading}>
             {loading ? <span className="spin" /> : <GoogleMark />}
             {loading ? "Opening Google…" : "Continue with Google"}
           </button>

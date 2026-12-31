@@ -1,11 +1,11 @@
 // "Continue with Google": Privy signs the player in with Google and makes them a
 // Solana wallet. The site signs its devnet transactions with that wallet, the same
 // way it signs with Phantom or the guest key. The App ID is public by design.
-import { PrivyProvider, usePrivy } from "@privy-io/react-auth";
+import { PrivyProvider, useLoginWithOAuth, usePrivy } from "@privy-io/react-auth";
 import { useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
 import { createSolanaRpc, createSolanaRpcSubscriptions } from "@solana/kit";
 import { PublicKey, Transaction, VersionedTransaction } from "@solana/web3.js";
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { RPC_URL as RPC } from "../chain/net";
 import type { Signer } from "../chain/store";
 
@@ -32,7 +32,7 @@ const toBytes = (tx: Transaction | VersionedTransaction) =>
   tx instanceof VersionedTransaction ? tx.serialize() : tx.serialize({ requireAllSignatures: false, verifySignatures: false });
 
 export function useGoogleWallet() {
-  const { ready, authenticated, login, logout } = usePrivy();
+  const { ready, authenticated, logout } = usePrivy();
   const { wallets } = useWallets();
   const { signTransaction } = useSignTransaction();
   const wallet = authenticated ? wallets.find((w) => (w.standardWallet?.name ?? "").toLowerCase().includes("privy")) ?? wallets[0] : undefined;
@@ -56,8 +56,19 @@ export function useGoogleWallet() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [address]);
 
-  const signIn = useCallback(() => login({ loginMethods: ["google"] }), [login]);
-  return { ready, signer, signIn, signOut: logout };
+  // This hook must stay mounted on every page: when Google sends the player back, it is what
+  // finishes the sign-in. (Mounted only inside the sign-in window, the login never completed.)
+  const [error, setError] = useState<string | null>(null);
+  const { initOAuth, loading } = useLoginWithOAuth({ onError: () => setError("Google sign-in didn't finish. Please try again.") });
+  const signIn = useCallback(async () => {
+    setError(null);
+    try {
+      await initOAuth({ provider: "google" });
+    } catch {
+      setError("Couldn't reach Google. Check your connection and try again.");
+    }
+  }, [initOAuth]);
+  return { ready, signer, signIn, signOut: logout, loading, error };
 }
 
 /** Google's "G" on a white tile, for sign-in buttons. */

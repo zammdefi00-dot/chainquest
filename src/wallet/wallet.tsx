@@ -22,7 +22,7 @@ type Ctx = {
   connecting: boolean;
   balance: number | null;
   connect: (name: string) => Promise<void>;
-  google: { ready: boolean; signIn: () => void };
+  google: { ready: boolean; signIn: () => void; loading: boolean; error: string | null };
   useGuest: () => void;
   disconnect: () => Promise<void>;
   refreshBalance: () => Promise<void>;
@@ -124,6 +124,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(LAST_KEY);
   }, [active, g]);
 
+  // If Google sign-in fails on the way back, reopen the sign-in window so the player sees why.
+  useEffect(() => {
+    if (g.error) setPickerOpen(true);
+  }, [g.error]);
+
   // Google sign-in: once Privy has made the player's wallet, use it.
   const googleSigner = g.signer;
   useEffect(() => {
@@ -188,14 +193,14 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       connecting,
       balance,
       connect,
-      google: { ready: g.ready, signIn: g.signIn },
+      google: { ready: g.ready, signIn: g.signIn, loading: g.loading, error: g.error },
       useGuest,
       disconnect,
       refreshBalance,
       pickerOpen,
       openPicker,
     }),
-    [options, address, active, connecting, balance, connect, g.ready, g.signIn, useGuest, disconnect, refreshBalance, pickerOpen],
+    [options, address, active, connecting, balance, connect, g.ready, g.signIn, g.loading, g.error, useGuest, disconnect, refreshBalance, pickerOpen],
   );
   return <WalletCtx.Provider value={value}>{children}</WalletCtx.Provider>;
 }
