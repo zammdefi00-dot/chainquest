@@ -5,7 +5,7 @@ import { saveProfile } from "../chain/actions";
 import { useData } from "../chain/data";
 import { streakOf } from "../chain/daily";
 import { explorerAddr, friendly, short } from "../chain/net";
-import { ACHIEVEMENTS, levelOf, xpForLevel } from "../chain/score";
+import { ACHIEVEMENTS, levelOf } from "../chain/score";
 import type { Quest } from "../chain/types";
 import { useWallet } from "../wallet/wallet";
 import { Badge, ChestReal, Crest } from "../ui/art";
@@ -19,6 +19,7 @@ export function Me() {
   const { ledger, players, quests, dailies } = useData();
   const [editing, setEditing] = useState(false);
   const [tab, setTab] = useState<Tab>("progress");
+  const [showAll, setShowAll] = useState(false);
   const me = w.address ? ledger.players.get(w.address) : undefined;
   const profile = w.address ? players.get(w.address) : undefined;
 
@@ -45,150 +46,113 @@ export function Me() {
     done: quests.filter((q) => me?.finished.includes(q.id)),
     made: quests.filter((q) => q.creator === w.address),
   };
-  // Reward path: one chest per level, the one being earned now glows.
-  const first = Math.max(1, lv.level - 1);
-  const path = Array.from({ length: 5 }, (_, i) => first + i);
   const earned = me?.achievements.length ?? 0;
+  const streak = streakOf(w.address, dailies, ledger).current;
+  const badges = showAll ? ACHIEVEMENTS : ACHIEVEMENTS.filter((a) => me?.achievements.includes(a.id));
 
   return (
-    <main className="page">
-      <section className="me-band">
-        <div className="me-id">
-          <div className="level-ring" style={{ ["--p" as string]: `${(lv.into / lv.span) * 100}%` }}>
-            <Crest n={crest} size={96} />
-            <span className="lvl">{lv.level}</span>
-          </div>
-          <div className="me-name">
-            <span className="eyebrow">Level {lv.level} adventurer</span>
-            <h1>{profile?.name || short(w.address)}</h1>
-            <div className="me-meta">
-              <span className="chip">{profile?.team ? <><I.users /> {profile.team}</> : "No team"}</span>
-              <span className="faint">{w.kind === "guest" ? "Guest wallet" : w.walletName}</span>
-            </div>
-            <button className="btn sm" onClick={() => setEditing(true)}>
-              <I.user /> Edit profile
+    <main className="page mp">
+      <section className="mp-head">
+        <div className="level-ring" style={{ ["--p" as string]: `${(lv.into / lv.span) * 100}%` }}>
+          <Crest n={crest} size={72} />
+          <span className="lvl">{lv.level}</span>
+        </div>
+        <div className="mp-name">
+          <h1>{profile?.name || short(w.address)}</h1>
+          <div className="mp-meta">
+            <span>Level {lv.level}</span>
+            {profile?.team ? (
+              <span>
+                <I.users /> {profile.team}
+              </span>
+            ) : null}
+            <button className="link" onClick={() => setEditing(true)}>
+              Edit
             </button>
           </div>
-          <div className="me-stats">
-            <Stat n={xp} label="XP" gold />
-            <Stat n={me?.steps ?? 0} label="Steps" />
-            <Stat n={me?.finished.length ?? 0} label="Quests" />
-            <Stat n={earned} label="Badges" />
-            <Stat n={streakOf(w.address, dailies, ledger).current} label="🔥 Day streak" />
+          <div className="mp-bar" title={`${fmt(lv.span - lv.into)} XP to level ${lv.level + 1}`}>
+            <i style={{ width: `${(lv.into / lv.span) * 100}%` }} />
           </div>
-        </div>
-
-        <div className="vault">
-          <ChestReal className="hub-chest" dim={xp === 0} />
-          <div className="vault-xp">
-            <div className="row between" style={{ fontSize: 13 }}>
-              <span className="muted">Next chest: level {lv.level + 1}</span>
-              <span className="xp">{fmt(lv.span - lv.into)} XP to go</span>
-            </div>
-            <div className="vault-bar">
-              <i style={{ width: `${(lv.into / lv.span) * 100}%` }} />
-            </div>
-          </div>
+          <span className="faint" style={{ fontSize: 12.5 }}>
+            {fmt(lv.span - lv.into)} XP to level {lv.level + 1}
+          </span>
         </div>
       </section>
 
-      <section className="reward-path" aria-label="Reward path">
-        {path.map((l) => {
-          const state = l < lv.level ? "done" : l === lv.level ? "now" : "locked";
-          return (
-            <div key={l} className={`rp-step ${state}`}>
-              <div className="rp-box">
-                {state === "done" ? <I.check /> : state === "locked" ? <I.lock /> : <img src="/chest.webp" alt="" />}
-              </div>
-              <div className="rp-gem" />
-              <b>Level {l}</b>
-              <span>{fmt(xpForLevel(l))} XP</span>
-            </div>
-          );
-        })}
+      <section className="mp-stats">
+        <Stat n={xp} label="XP" gold />
+        <Stat n={me?.finished.length ?? 0} label="Quests" />
+        <Stat n={streak} label="Day streak" />
+        <Stat n={earned} label="Badges" />
       </section>
 
-      <div className="me-grid" data-split>
-        <div className="stack lg">
-          <div className="tabs" role="tablist">
-            {(
-              [
-                ["progress", "In progress"],
-                ["done", "Completed"],
-                ["made", "Created"],
-              ] as [Tab, string][]
-            ).map(([k, label]) => (
-              <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>
-                {label} <span className="count">{lists[k].length}</span>
-              </button>
+      <section className="mp-sec">
+        <div className="tabs" role="tablist">
+          {(
+            [
+              ["progress", "In progress"],
+              ["done", "Completed"],
+              ["made", "Created"],
+            ] as [Tab, string][]
+          ).map(([k, label]) => (
+            <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>
+              {label} <span className="count">{lists[k].length}</span>
+            </button>
+          ))}
+        </div>
+        {lists[tab].length ? (
+          <div className="quest-grid" style={{ marginTop: 14 }}>
+            {lists[tab].map((q) => (
+              <QuestCard key={q.id} q={q} />
             ))}
           </div>
-          {lists[tab].length ? (
-            <div className="quest-grid">
-              {lists[tab].map((q) => (
-                <QuestCard key={q.id} q={q} />
-              ))}
-            </div>
-          ) : (
-            <div className="me-none">
-              {tab === "progress" ? (
-                <>Nothing in progress. <Link className="link" to="/quests">Find a quest</Link></>
-              ) : tab === "done" ? (
-                "Finish a quest and it lands here, recorded on Solana."
-              ) : (
-                <><Link className="link" to="/create">Forge your first quest</Link> for your community.</>
-              )}
-            </div>
-          )}
+        ) : (
+          <div className="faint mp-none">
+            {tab === "progress" ? (
+              <>Nothing in progress. <Link className="link" to="/quests">Find a quest</Link></>
+            ) : tab === "done" ? (
+              <>Nothing finished yet. <Link className="link" to="/">Try today's riddle</Link></>
+            ) : (
+              <><Link className="link" to="/create">Forge your first quest</Link> for your community.</>
+            )}
+          </div>
+        )}
+      </section>
+
+      <section className="mp-sec">
+        <div className="qp-h">
+          <h3>Badges</h3>
+          <button className="link" style={{ fontSize: 13 }} onClick={() => setShowAll((v) => !v)}>
+            {showAll ? "Show earned" : `See all ${ACHIEVEMENTS.length}`}
+          </button>
         </div>
+        {badges.length ? (
+          <div className="badge-wall mp-badges">
+            {badges.map((a) => {
+              const has = me?.achievements.includes(a.id);
+              return (
+                <div key={a.id} className={`badge ${has ? "" : "off"}`} title={a.blurb}>
+                  <Badge id={a.id} rarity={a.rarity} earned={has} />
+                  <b>{a.name}</b>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="faint" style={{ fontSize: 14 }}>No badges yet. Finish your first quest to earn one.</div>
+        )}
+      </section>
 
-        <aside className="stack lg">
-          <section className="panel">
-            <div className="panel-head">
-              <h3>Achievements</h3>
-              <span className="faint" style={{ fontSize: 13 }}>
-                {earned} / {ACHIEVEMENTS.length}
-              </span>
-            </div>
-            <div className="badge-wall" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(72px, 1fr))" }}>
-              {ACHIEVEMENTS.map((a) => {
-                const has = me?.achievements.includes(a.id);
-                return (
-                  <div key={a.id} className={`badge ${has ? "" : "off"}`} title={a.blurb}>
-                    <Badge id={a.id} rarity={a.rarity} earned={has} />
-                    <b>{a.name}</b>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="panel wallet-card">
-            <div className="row between">
-              <div>
-                <div className="faint" style={{ fontSize: 12 }}>Wallet</div>
-                <span className="mono">{short(w.address)}</span>
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <div className="faint" style={{ fontSize: 12 }}>Balance</div>
-                <b>{w.balance != null ? `${w.balance.toFixed(3)} SOL` : "…"}</b>
-              </div>
-            </div>
-            <div className="row wrap" style={{ gap: 8 }}>
-              <Copy text={w.address} label="Address" />
-              <a className="btn sm" href="https://faucet.solana.com" target="_blank" rel="noreferrer">
-                <I.drop /> Devnet SOL
-              </a>
-              <a className="btn sm ghost" href={explorerAddr(w.address)} target="_blank" rel="noreferrer">
-                Explorer <I.out />
-              </a>
-              <button className="btn sm ghost" onClick={() => w.disconnect()}>
-                <I.logout /> Disconnect
-              </button>
-            </div>
-            {w.kind === "guest" ? <div className="faint" style={{ fontSize: 12.5 }}>Guest key lives only in this browser. Clearing site data loses it.</div> : null}
-          </section>
-        </aside>
+      <div className="mp-wallet faint">
+        <span className="mono">{short(w.address)}</span>
+        <Copy text={w.address} label="Copy" />
+        <span>{w.balance != null ? `${w.balance.toFixed(3)} SOL` : "…"}</span>
+        <a className="link" href={explorerAddr(w.address)} target="_blank" rel="noreferrer">
+          Explorer
+        </a>
+        <button className="link" onClick={() => w.disconnect()}>
+          Sign out
+        </button>
       </div>
 
       {editing ? <EditProfile onClose={() => setEditing(false)} /> : null}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { compressPhoto, knownAnswers, openDaily, submitPhoto, submitPlace, submitSecret, unseal } from "../chain/actions";
 import { useData } from "../chain/data";
 import { DAY, isDaily, solveTime, streakOf } from "../chain/daily";
@@ -8,7 +8,7 @@ import { metres, normalize, opens } from "../chain/proof";
 import { finishBonus, judge, stepXp } from "../chain/score";
 import { STEP_LABEL, type Proof, type Quest, type Step } from "../chain/types";
 import { useWallet } from "../wallet/wallet";
-import { Crest, PathPin, QuestArt, RARITY_COLOR, type NodeState } from "../ui/art";
+import { Crest, QuestArt, RARITY_COLOR } from "../ui/art";
 import { I } from "../ui/icons";
 import { Empty, Spinner, ago, cap, fmt, timeLeft, useToast } from "../ui/kit";
 import { CreatorTools } from "./CreatorTools";
@@ -33,7 +33,7 @@ export function QuestPage() {
 }
 
 function QuestView({ q, scanStep }: { q: Quest; scanStep: number | null }) {
-  const { ledger, proofs, reviews, players, nameOf, dailies } = useData();
+  const { ledger, proofs, reviews, players, nameOf, dailies, allQuests } = useData();
   const w = useWallet();
   const daily = isDaily(q);
   const loc = useLocation();
@@ -72,187 +72,157 @@ function QuestView({ q, scanStep }: { q: Quest; scanStep: number | null }) {
 
   const scanCode = scanStep != null ? decodeURIComponent(loc.hash.replace(/^#/, "")) : "";
 
+  const today = daily && !t.over && !t.soon;
+  // Other quests to jump into next: today's riddle first, then live quests.
+  const next = allQuests
+    .filter((x) => x.id !== q.id && !timeLeft(x).over && !timeLeft(x).soon && !ledger.players.get(w.address ?? "")?.finished.includes(x.id))
+    .sort((a, b) => Number(isDaily(b)) - Number(isDaily(a)) || b.created - a.created)
+    .slice(0, 3);
+  const finishers = stats?.finishers ?? [];
+
   return (
-    <main className="page">
-      <section className={`panel r-${q.rarity}`} style={{ padding: 0, overflow: "hidden", borderColor: `color-mix(in srgb, ${color} 35%, var(--line))` }}>
-        <div style={{ position: "relative", height: "clamp(180px, 26vw, 300px)" }}>
-          <QuestArt seed={q.id} rarity={q.rarity} mode={q.mode} className="cover" />
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(7,9,11,0) 30%, rgba(7,9,11,.92))" }} />
-          <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "clamp(16px,3vw,28px)" }}>
-            <div className="row wrap" style={{ marginBottom: 10 }}>
-              <span className="chip rarity">{cap(q.rarity)}</span>
-              <span className="chip">{q.mode === "field" ? <I.pin /> : <I.globe />} {q.mode === "field" ? q.place || "In the field" : "Online"}</span>
-              {daily ? <span className="chip daily">🔥 Daily Riddle</span> : null}
-              {q.arena ? (
-                <span className="chip warn">
-                  <I.swords /> Arena
-                </span>
-              ) : null}
-              <span className={`chip ${t.over ? "" : q.ends ? "live" : ""}`}>{t.label}</span>
-            </div>
-            <h1 style={{ fontSize: "clamp(26px,4vw,46px)" }}>{q.title}</h1>
-            <div className="muted" style={{ marginTop: 6 }}>
-              Hosted by <b style={{ color: "var(--text)" }}>{q.host || nameOf(q.creator)}</b>
-              {q.host ? <> · created by {nameOf(q.creator)}</> : null} · {ago(q.created)}
-            </div>
+    <main className="page qp">
+      <section className={`qp-hero r-${q.rarity}`} style={{ borderColor: `color-mix(in srgb, ${color} 35%, var(--line))` }}>
+        <QuestArt seed={q.id} rarity={q.rarity} mode={q.mode} className="cover" />
+        <div className="qp-shade" />
+        <div className="qp-hero-in">
+          <div className="row wrap" style={{ gap: 6 }}>
+            <span className="chip rarity">{cap(q.rarity)}</span>
+            {daily ? <span className="chip daily">🔥 Daily Riddle</span> : <span className="chip">{q.mode === "field" ? <I.pin /> : <I.globe />} {q.mode === "field" ? q.place || "In the field" : "Online"}</span>}
+            {q.arena ? (
+              <span className="chip warn">
+                <I.swords /> Arena
+              </span>
+            ) : null}
+            <span className={`chip ${t.over ? "" : q.ends ? "live" : ""}`}>{t.label}</span>
+          </div>
+          <h1>{q.title}</h1>
+          <div className="faint" style={{ fontSize: 13.5 }}>
+            By <b style={{ color: "var(--text)" }}>{q.host || nameOf(q.creator)}</b> · {ago(q.created)}
           </div>
         </div>
       </section>
 
-      <div className="grid" style={{ gridTemplateColumns: "minmax(0, 1.6fr) minmax(280px, 1fr)", marginTop: 18, alignItems: "start" }} data-split>
-        <div className="stack lg">
-          {q.blurb ? (
-            <div className="panel">
-              <p style={{ margin: 0, whiteSpace: "pre-wrap", fontSize: 16 }}>{q.blurb}</p>
-            </div>
-          ) : null}
+      {q.blurb ? <p className="qp-blurb">{q.blurb}</p> : null}
 
-          {finished ? (
-            <div className="panel glow row" style={{ gap: 16 }}>
-              <div style={{ width: 54, flex: "none" }}>
-                <PathPin state="done" />
-              </div>
-              <div>
-                <h3>Quest complete</h3>
-                {daily && w.address ? (
-                  <div className="streak-line">
-                    <span className="flame">🔥</span> {streakOf(w.address, dailies, ledger).current}-day streak. A new riddle unlocks at 00:00 UTC.
-                  </div>
-                ) : null}
-                <div className="muted">
-                  {rank === 0 ? "You were the first to finish. " : rank > 0 ? `You finished #${rank + 1}. ` : ""}
-                  {fmt(q.xp + finishBonus(q))} XP earned. Your completion is recorded on Solana.
-                </div>
-              </div>
-            </div>
-          ) : null}
+      <div className="qp-rewards">
+        <span className="xp">
+          <I.gem /> {fmt(q.xp + finishBonus(q))} XP
+        </span>
+        <span>{stepXp(q)} per step</span>
+        <span>+{finishBonus(q)} finish bonus</span>
+        <span className="gold">First Blood badge to the first finisher</span>
+        {q.arena ? <span>XP counts for your team</span> : null}
+      </div>
 
-          <div className="path-section">
-            <div className="panel-head">
-              <h3>The path</h3>
-              <span className="faint" style={{ fontSize: 13 }}>
-                {doneCount} / {q.steps.length} done
-              </span>
-            </div>
-            <div className="path">
-              {q.steps.map((s, i) => {
-                const st = states[i];
-                const isCurrent = !finished && i === current;
-                const reachable = i <= current || current === -1;
-                const node: NodeState =
-                  st.state === "done" ? "done" : st.state === "pending" ? "pending" : isCurrent ? "current" : i === q.steps.length - 1 ? "boss" : "locked";
-                return (
-                  <div key={i} className={`node ${st.state === "done" ? "done" : isCurrent ? "current" : !reachable ? "locked" : ""}`}>
-                    <div className="pin">
-                      <PathPin state={node} />
-                    </div>
-                    <div className="card">
-                      <div className="row between wrap">
-                        <div>
-                          <div className="faint" style={{ fontSize: 12, letterSpacing: ".1em", textTransform: "uppercase" }}>
-                            Step {i + 1} · {STEP_LABEL[s.kind]}
-                          </div>
-                          <b style={{ fontSize: 16 }}>{reachable ? s.title : s.sealed ? "Sealed" : s.title}</b>
-                        </div>
-                        <span className="row" style={{ gap: 8 }}>
-                          {isCurrent && st.state !== "pending" ? <span className="your-turn">Your turn</span> : null}
-                          <span className="xp" style={{ fontSize: 13 }}>
-                            +{stepXp(q)} XP
-                          </span>
-                        </span>
-                      </div>
-                      {reachable ? (
-                        <StepBody
-                          q={q}
-                          index={i}
-                          step={s}
-                          active={isCurrent}
-                          state={st.state}
-                          proof={st.proof}
-                          prefill={scanStep === i ? scanCode : ""}
-                          closed={t.over || t.soon}
-                        />
-                      ) : (
-                        <div className="sealed-clue">
-                          <I.lock /> Finish step {i} to reveal this one.
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+      {finished ? (
+        <div className="qp-done">
+          <I.check />
+          <div>
+            <b>Quest complete · {fmt(q.xp + finishBonus(q))} XP earned</b>
+            <div className="muted" style={{ fontSize: 14 }}>
+              {rank === 0 ? "You were the first to finish. " : rank > 0 ? `You finished #${rank + 1}. ` : ""}
+              {daily && w.address ? `🔥 ${streakOf(w.address, dailies, ledger).current}-day streak. Next riddle at 00:00 UTC.` : "Recorded on Solana."}
             </div>
           </div>
         </div>
+      ) : null}
 
-        <aside className="stack lg">
-          <div className="panel ornate">
-            <span className="eyebrow">Rewards</span>
-            <div className="row" style={{ gap: 10, marginTop: 10 }}>
-              <span className="xp" style={{ fontSize: 26, fontFamily: "var(--display)" }}>
-                <I.gem style={{ width: 22, height: 22 }} /> {fmt(q.xp + finishBonus(q))}
-              </span>
-              <span className="faint">XP total</span>
-            </div>
-            <div className="stack" style={{ marginTop: 12, fontSize: 14, gap: 6 }}>
-              <div className="row between">
-                <span className="muted">Each step</span>
-                <b>{stepXp(q)} XP</b>
-              </div>
-              <div className="row between">
-                <span className="muted">Finish bonus</span>
-                <b>{finishBonus(q)} XP</b>
-              </div>
-              <div className="row between">
-                <span className="muted">First to finish</span>
-                <b className="gold">First Blood badge</b>
-              </div>
-              {q.arena ? (
-                <div className="row between">
-                  <span className="muted">Arena</span>
-                  <b>XP counts for your team</b>
-                </div>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="panel">
-            <span className="eyebrow">{daily ? "Fastest today" : "Finishers"}</span>
-            <div className="stack" style={{ marginTop: 12 }}>
-              {stats?.finishers.length ? (
-                stats.finishers.slice(0, 8).map((f, i) => (
-                  <div key={f} className="who">
-                    <span className={`rank r${i + 1}`} style={{ width: 22 }}>
-                      {i + 1}
-                    </span>
-                    <Crest n={players.get(f)?.crest ?? 0} size={30} />
-                    <span className="n">{nameOf(f)}</span>
-                    {f === w.address ? <span className="chip ok">you</span> : null}
-                    {daily && solvedAt(f) != null ? <span className="faint" style={{ marginLeft: "auto", fontSize: 13 }}>{solveTime(solvedAt(f)! - q.starts)}</span> : null}
+      <section className="qp-steps">
+        <div className="qp-h">
+          <h3>{q.steps.length === 1 ? "The challenge" : "The path"}</h3>
+          {q.steps.length > 1 ? <span className="faint">{doneCount} / {q.steps.length} done</span> : null}
+        </div>
+        {q.steps.map((s, i) => {
+          const st = states[i];
+          const isCurrent = !finished && i === current && !t.over;
+          const reachable = i <= current || current === -1;
+          return (
+            <div key={i} className={`node ${st.state === "done" ? "done" : isCurrent ? "current" : !reachable ? "locked" : ""}`}>
+              <div className="card">
+                <div className="row between wrap">
+                  <div>
+                    <div className="faint" style={{ fontSize: 12, letterSpacing: ".1em", textTransform: "uppercase" }}>
+                      {q.steps.length > 1 ? `Step ${i + 1} · ` : ""}
+                      {STEP_LABEL[s.kind]}
+                    </div>
+                    <b style={{ fontSize: 16 }}>{reachable ? s.title : s.sealed ? "Sealed" : s.title}</b>
                   </div>
-                ))
-              ) : (
-                <div className="faint">{daily ? "Nobody has solved it yet. Be the fastest today." : "Nobody has finished yet. The first one takes First Blood."}</div>
-              )}
-              <div className="faint" style={{ fontSize: 13 }}>
-                {stats?.players ?? 0} {stats?.players === 1 ? "player has" : "players have"} started.
+                  <span className="row" style={{ gap: 8 }}>
+                    {isCurrent && st.state !== "pending" && !t.over && !t.soon ? <span className="your-turn">Your turn</span> : null}
+                    {st.state === "done" ? <span className="chip ok"><I.check /> Done</span> : <span className="xp" style={{ fontSize: 13 }}>+{stepXp(q)} XP</span>}
+                  </span>
+                </div>
+                {reachable ? (
+                  <StepBody q={q} index={i} step={s} active={isCurrent} state={st.state} proof={st.proof} prefill={scanStep === i ? scanCode : ""} closed={t.over || t.soon} />
+                ) : (
+                  <div className="sealed-clue">
+                    <I.lock /> Finish step {i} to reveal this one.
+                  </div>
+                )}
               </div>
             </div>
-          </div>
+          );
+        })}
+      </section>
 
-          {w.address === q.creator ? <CreatorTools q={q} /> : null}
-
-          <div className="panel">
-            <span className="eyebrow">On-chain record</span>
-            <div className="stack" style={{ marginTop: 10, fontSize: 13 }}>
-              <a className="link row" href={explorerTx(q.tx)} target="_blank" rel="noreferrer">
-                Quest inscription {short(q.tx)} <I.out style={{ width: 14 }} />
-              </a>
-              <span className="faint">Creator {short(q.creator)}</span>
-              {q.ends ? <span className="faint">Ends {new Date(q.ends).toLocaleString()}</span> : null}
-            </div>
+      <section className="qp-sec">
+        <div className="qp-h">
+          <h3>{daily ? (today ? "Fastest today" : "Fastest") : "Finishers"}</h3>
+          <span className="faint">{stats?.players ?? 0} {stats?.players === 1 ? "player" : "players"}</span>
+        </div>
+        {finishers.length ? (
+          <ol className="qp-board">
+            {finishers.slice(0, 5).map((f, i) => (
+              <li key={f} className={f === w.address ? "me" : ""}>
+                <span className={`rank r${i + 1}`}>{i + 1}</span>
+                <Crest n={players.get(f)?.crest ?? 0} size={24} />
+                <span className="n">{nameOf(f)}{f === w.address ? " (you)" : ""}</span>
+                {daily && solvedAt(f) != null ? <span className="faint t">{solveTime(solvedAt(f)! - q.starts)}</span> : null}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div className="faint" style={{ fontSize: 14 }}>
+            {t.over ? "Nobody finished this one." : daily ? "Nobody has solved it yet. Be the fastest." : "Nobody has finished yet. The first one takes First Blood."}
           </div>
-        </aside>
+        )}
+      </section>
+
+      {w.address === q.creator ? <CreatorTools q={q} /> : null}
+
+      {next.length ? (
+        <section className="qp-sec">
+          <div className="qp-h">
+            <h3>Keep questing</h3>
+            <Link className="link" to="/quests" style={{ fontSize: 14 }}>
+              All quests
+            </Link>
+          </div>
+          <div className="qp-next">
+            {next.map((x) => (
+              <Link key={x.id} to={`/q/${x.id}`} className={`qp-mini r-${x.rarity}`}>
+                <div className="thumb">
+                  <QuestArt seed={x.id} rarity={x.rarity} mode={x.mode} className="cover" />
+                </div>
+                <div className="body">
+                  <b>{x.title}</b>
+                  <span className="faint">
+                    {isDaily(x) ? "🔥 Daily Riddle" : `${x.steps.length} ${x.steps.length === 1 ? "step" : "steps"}`} · {timeLeft(x).label}
+                  </span>
+                </div>
+                <span className="xp">+{fmt(x.xp + finishBonus(x))}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <div className="qp-foot faint">
+        <a className="link" href={explorerTx(q.tx)} target="_blank" rel="noreferrer">
+          Inscribed on Solana · {short(q.tx)} <I.out style={{ width: 12 }} />
+        </a>
+        {q.ends ? <span> · Ends {new Date(q.ends).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</span> : null}
       </div>
     </main>
   );
@@ -407,7 +377,7 @@ function StepBody({
           </a>
         </div>
       ) : null}
-      {step.hint && state !== "done" ? (
+      {step.hint && state !== "done" && !(closed && !timeLeft(q).soon) ? (
         showHint ? (
           <div className="faint" style={{ fontSize: 14, marginTop: 8 }}>
             Hint: {step.hint}
@@ -527,11 +497,11 @@ function StepBody({
           ) : null}
           {busy ? (
             <div className="faint" style={{ fontSize: 13, marginTop: 8 }}>
-              {busy} Approve in your wallet if it asks.
+              {busy}
             </div>
           ) : null}
         </div>
-      ) : active && closed ? (
+      ) : closed && (active || index === 0) ? (
         <div className="faint" style={{ marginTop: 10 }}>
           {timeLeft(q).soon ? "This quest hasn't started yet." : "This quest has ended."}
         </div>
