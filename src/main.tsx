@@ -20,11 +20,13 @@ import { Quests } from "./pages/Quests";
 import { Toasts } from "./ui/kit";
 import { Shell } from "./ui/Shell";
 import { WalletProvider } from "./wallet/wallet";
+import { GoogleLogin } from "./wallet/google";
 import { moveHome } from "./move";
 
 if (!moveHome()) createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
+      <GoogleLogin>
       <WalletProvider>
         <DataProvider>
           <Toasts>
@@ -43,6 +45,7 @@ if (!moveHome()) createRoot(document.getElementById("root")!).render(
           </Toasts>
         </DataProvider>
       </WalletProvider>
+      </GoogleLogin>
     </BrowserRouter>
   </StrictMode>,
 );

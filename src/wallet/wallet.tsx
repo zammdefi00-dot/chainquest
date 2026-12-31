@@ -1,6 +1,7 @@
 // Wallet connection without a framework: any Wallet Standard wallet (Phantom,
-// Solflare, Backpack...) plus a guest wallet kept in this browser, so anyone
-// can try a quest without installing anything.
+// Solflare, Backpack...), Google sign-in (a Privy wallet made for the player),
+// plus a guest wallet kept in this browser, so anyone can try a quest without
+// installing anything.
 import { getWallets } from "@wallet-standard/app";
 import { isWalletAdapterCompatibleStandardWallet } from "@solana/wallet-adapter-base";
 import { StandardWalletAdapter } from "@solana/wallet-standard-wallet-adapter-base";
@@ -8,6 +9,7 @@ import { Keypair, LAMPORTS_PER_SOL, PublicKey, Transaction, VersionedTransaction
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { connection } from "../chain/net";
 import type { Signer } from "../chain/store";
+import { useGoogleWallet } from "./google";
 
 export type WalletOption = { name: string; icon: string; adapter: StandardWalletAdapter };
 
@@ -15,11 +17,12 @@ type Ctx = {
   options: WalletOption[];
   address: string | null;
   signer: Signer | null;
-  kind: "wallet" | "guest" | null;
+  kind: "wallet" | "guest" | "google" | null;
   walletName: string | null;
   connecting: boolean;
   balance: number | null;
   connect: (name: string) => Promise<void>;
+  google: { ready: boolean; signIn: () => void };
   useGuest: () => void;
   disconnect: () => Promise<void>;
   refreshBalance: () => Promise<void>;
@@ -30,6 +33,8 @@ type Ctx = {
 const WalletCtx = createContext<Ctx | null>(null);
 const GUEST_KEY = "cq:guest";
 const LAST_KEY = "cq:last-wallet";
+/** Players sign in with Google only; the wallet and guest code stays for a later switch back. */
+const GOOGLE_ONLY = true;
 
 function guestKeypair(): Keypair {
   const saved = localStorage.getItem(GUEST_KEY);
@@ -63,10 +68,13 @@ function adapterSigner(a: StandardWalletAdapter): Signer {
 
 export function WalletProvider({ children }: { children: ReactNode }) {
   const [options, setOptions] = useState<WalletOption[]>([]);
-  const [active, setActive] = useState<{ kind: "wallet" | "guest"; name: string; signer: Signer; adapter?: StandardWalletAdapter } | null>(null);
+  const [active, setActive] = useState<{ kind: "wallet" | "guest" | "google"; name: string; signer: Signer; adapter?: StandardWalletAdapter } | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [balance, setBalance] = useState<number | null>(null);
-  const [pickerOpen, openPicker] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const g = useGoogleWallet();
+  // Sign-in is Google only: anything that used to open the wallet list now opens the sign-in window.
+  const openPicker = useCallback((open: boolean) => setPickerOpen(open), []);
 
   useEffect(() => {
     const { get, on } = getWallets();
@@ -110,14 +118,28 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   const disconnect = useCallback(async () => {
     await active?.adapter?.disconnect().catch(() => {});
+    if (active?.kind === "google") await g.signOut().catch(() => {});
     setActive(null);
     setBalance(null);
     localStorage.removeItem(LAST_KEY);
-  }, [active]);
+  }, [active, g]);
+
+  // Google sign-in: once Privy has made the player's wallet, use it.
+  const googleSigner = g.signer;
+  useEffect(() => {
+    if (googleSigner) {
+      if (active && active.kind !== "google") return;
+      if (active?.signer === googleSigner) return;
+      setActive({ kind: "google", name: "Google", signer: googleSigner });
+      localStorage.setItem(LAST_KEY, "google");
+      openPicker(false);
+    } else if (active?.kind === "google") setActive(null);
+  }, [googleSigner, active]);
 
   // Reconnect to the last wallet without a popup when the wallet allows it.
   useEffect(() => {
     if (active) return;
+    if (GOOGLE_ONLY) return;
     const last = localStorage.getItem(LAST_KEY);
     if (last === "guest" && localStorage.getItem(GUEST_KEY)) return useGuest();
     const opt = options.find((o) => o.name === last);
@@ -166,13 +188,14 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       connecting,
       balance,
       connect,
+      google: { ready: g.ready, signIn: g.signIn },
       useGuest,
       disconnect,
       refreshBalance,
       pickerOpen,
       openPicker,
     }),
-    [options, address, active, connecting, balance, connect, useGuest, disconnect, refreshBalance, pickerOpen],
+    [options, address, active, connecting, balance, connect, g.ready, g.signIn, useGuest, disconnect, refreshBalance, pickerOpen],
   );
   return <WalletCtx.Provider value={value}>{children}</WalletCtx.Provider>;
 }

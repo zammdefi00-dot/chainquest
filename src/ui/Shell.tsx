@@ -1,3 +1,4 @@
+import { GoogleMark } from "../wallet/google";
 import { useEffect } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useData } from "../chain/data";
@@ -5,7 +6,7 @@ import { short } from "../chain/net";
 import { useWallet } from "../wallet/wallet";
 import { Crest, Sigil } from "./art";
 import { I } from "./icons";
-import { WalletPicker } from "./WalletPicker";
+import { SignIn } from "./SignIn";
 import { PhonePreview } from "./PhonePreview";
 import { Fuel } from "./Fuel";
 import { Updater } from "./Updater";
@@ -26,7 +27,7 @@ export function Shell() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [loc.pathname]);
-  const { loading, synced, players } = useData();
+  const { players } = useData();
   const w = useWallet();
   const me = w.address ? players.get(w.address) : undefined;
   return (
@@ -63,9 +64,6 @@ export function Shell() {
           </NavLink>
           <span className="crumb">{CRUMB[loc.pathname.split("/")[1] ?? ""] ?? ""}</span>
           <span className="grow" />
-          <span className={`net ${loading || !synced ? "syncing" : ""} hide-sm`} title="ChainQuest reads everything straight from Solana">
-            <i /> {loading || !synced ? "Syncing with Solana" : "Devnet · live"}
-          </span>
           {w.address ? (
             <NavLink to="/me" className="btn sm" title={w.walletName ?? ""}>
               <Crest n={me?.crest ?? 0} size={22} />
@@ -73,7 +71,7 @@ export function Shell() {
             </NavLink>
           ) : (
             <button className="btn sm primary" onClick={() => w.openPicker(true)}>
-              <I.wallet /> Connect
+              <GoogleMark /> <span className="hide-sm">Continue with Google</span><span className="show-sm">Sign in</span>
             </button>
           )}
         </header>
@@ -100,7 +98,7 @@ export function Shell() {
           </NavLink>
         ))}
       </nav>
-      {w.pickerOpen ? <WalletPicker /> : null}
+      {w.pickerOpen ? <SignIn /> : null}
       {import.meta.env.DEV ? <PhonePreview /> : null}
       <Fuel />
       <Updater />

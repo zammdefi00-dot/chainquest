@@ -232,7 +232,7 @@ function QuestView({ q, scanStep }: { q: Quest; scanStep: number | null }) {
                   </div>
                 ))
               ) : (
-                <div className="faint">Nobody has finished yet. The first one takes First Blood.</div>
+                <div className="faint">{daily ? "Nobody has solved it yet. Be the fastest today." : "Nobody has finished yet. The first one takes First Blood."}</div>
               )}
               <div className="faint" style={{ fontSize: 13 }}>
                 {stats?.players ?? 0} {stats?.players === 1 ? "player has" : "players have"} started.

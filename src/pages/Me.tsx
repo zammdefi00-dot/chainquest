@@ -1,3 +1,4 @@
+import { GoogleMark } from "../wallet/google";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { saveProfile } from "../chain/actions";
@@ -27,9 +28,9 @@ export function Me() {
         <section className="me-empty">
           <ChestReal className="hub-chest" dim />
           <h2>Your adventurer awaits</h2>
-          <p className="muted">Connect a wallet to start earning XP, badges and rewards.</p>
+          <p className="muted">Sign in with Google to start earning XP, badges and rewards. We make your Solana wallet for you.</p>
           <button className="btn primary lg" onClick={() => w.openPicker(true)}>
-            <I.wallet /> Connect
+            <GoogleMark /> Continue with Google
           </button>
         </section>
       </main>

@@ -491,6 +491,7 @@ textarea.input { min-height: 90px; resize: vertical; line-height: 1.5; }
   .mobile-nav a.active { color: var(--emerald); }
   .mobile-nav a.create svg { color: #04140b; background: var(--emerald); border-radius: 50%; padding: 4px; width: 30px; height: 30px; margin-top: -2px; box-shadow: 0 0 16px var(--emerald-glow); }
   .hide-sm { display: none !important; }
+  .show-sm { display: inline !important; }
 }
 @media (max-width: 520px) {
   .cols-4 { grid-template-columns: 1fr 1fr; }
@@ -1236,3 +1237,41 @@ h3 { letter-spacing: 0.06em; }
 .ca-actions { display: flex; gap: 8px; }
 .ca-actions svg { width: 14px; height: 14px; }
 @media (max-width: 520px) { .ca-addr { font-size: 12px; flex-basis: 100%; order: 3; } .ca-actions { margin-left: auto; } }
+
+.g-ico { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #fff; }
+
+.show-sm { display: none; }
+/* Sign-in window */
+.signin { position: relative; width: min(820px, 100%); display: grid; grid-template-columns: 330px 1fr; border-radius: 22px; overflow: hidden; background: linear-gradient(160deg, #10181a, #0a0f11 60%); border: 1px solid #3a3322; box-shadow: 0 40px 120px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(31, 214, 122, 0.06), 0 0 80px rgba(31, 214, 122, 0.08); animation: si-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+@keyframes si-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+.si-x { position: absolute; top: 14px; right: 14px; z-index: 2; }
+.si-art { position: relative; display: grid; place-items: center; background: radial-gradient(circle at 50% 55%, rgba(31, 214, 122, 0.28), rgba(10, 15, 17, 0) 62%), #0b1210; border-right: 1px solid var(--line); overflow: hidden; }
+.si-art img { position: relative; width: 250px; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 40px rgba(31, 214, 122, 0.35)); animation: si-float 4s ease-in-out infinite; }
+@keyframes si-float { 50% { transform: translateY(-8px); } }
+.si-rays { position: absolute; inset: -40%; background: repeating-conic-gradient(from 0deg at 50% 55%, rgba(31, 214, 122, 0.1) 0deg 6deg, transparent 6deg 22deg); animation: si-spin 40s linear infinite; mask-image: radial-gradient(circle at 50% 55%, #000 10%, transparent 55%); }
+@keyframes si-spin { to { transform: rotate(360deg); } }
+.si-body { padding: 38px 36px 30px; }
+.si-kick { font: 600 11px var(--display); letter-spacing: 0.22em; color: var(--gold); text-transform: uppercase; }
+.si-body h2 { font: 400 34px/1.05 var(--display); letter-spacing: 0.02em; text-transform: uppercase; margin: 10px 0 10px; color: #f4f1e8; }
+.si-body h2 em { font-style: normal; color: var(--emerald); text-shadow: 0 0 24px rgba(31, 214, 122, 0.45); }
+.si-lede { color: var(--muted); margin: 0 0 20px; font-size: 15px; line-height: 1.55; }
+.si-perks { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 12px; }
+.si-perks li { display: flex; gap: 12px; align-items: flex-start; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+.si-perks b { display: block; color: var(--text); font-size: 14px; margin-bottom: 1px; }
+.si-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(31, 214, 122, 0.1); border: 1px solid rgba(31, 214, 122, 0.3); color: var(--emerald); }
+.si-ic svg { width: 17px; height: 17px; }
+.si-google { width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 15px 20px; border-radius: 14px; border: 0; background: #fff; color: #1f1f1f; font: 700 16px Inter, sans-serif; cursor: pointer; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.2); transition: transform 0.15s, box-shadow 0.15s; }
+.si-google:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(31, 214, 122, 0.35); }
+.si-google:disabled { opacity: 0.75; cursor: wait; }
+.si-google .g-ico { width: 24px; height: 24px; background: transparent; }
+.si-google .g-ico svg { width: 22px; height: 22px; }
+.si-google .spin { border-color: rgba(0, 0, 0, 0.2); border-top-color: #1f1f1f; }
+.si-err { margin-top: 12px; white-space: normal; }
+.si-fine { margin: 16px 0 0; font-size: 12px; color: var(--faint, #6b746f); text-align: center; line-height: 1.5; }
+@media (max-width: 720px) {
+  .signin { grid-template-columns: 1fr; }
+  .si-art { height: 170px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .si-art img { width: 150px; }
+  .si-body { padding: 24px 22px 22px; }
+  .si-body h2 { font-size: 28px; }
+}
