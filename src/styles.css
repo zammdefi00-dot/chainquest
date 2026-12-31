@@ -1275,3 +1275,4 @@ h3 { letter-spacing: 0.06em; }
   .si-body { padding: 24px 22px 22px; }
   .si-body h2 { font-size: 28px; }
 }
+.cq-debug { position: fixed; left: 8px; right: 8px; bottom: 84px; z-index: 300; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.85); border: 1px solid var(--gold); color: #e2b85c; font: 600 11px/1.4 ui-monospace, Menlo, monospace; word-break: break-all; }

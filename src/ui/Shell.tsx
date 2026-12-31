@@ -21,6 +21,13 @@ const NAV = [
 
 const CRUMB: Record<string, string> = { "": "Hub", quests: "Quest board", create: "Forge a quest", board: "Leaderboard", me: "Your profile", q: "Quest", scan: "Checkpoint" };
 
+// Add ?cqdebug=1 to the address once to show sign-in status at the bottom of the page (cleared with ?cqdebug=0).
+const DEBUG = (() => {
+  const q = new URLSearchParams(location.search).get("cqdebug");
+  if (q != null) localStorage.setItem("cq:debug", q);
+  return localStorage.getItem("cq:debug") === "1";
+})();
+
 export function Shell() {
   const loc = useLocation();
   // A new page starts at the top, not wherever the last page was scrolled to.
@@ -69,6 +76,10 @@ export function Shell() {
               <Crest n={me?.crest ?? 0} size={22} />
               {me?.name || short(w.address)}
             </NavLink>
+          ) : w.google.pending ? (
+            <span className="btn sm" aria-live="polite">
+              <span className="spin" /> Setting up…
+            </span>
           ) : (
             <button className="btn sm primary" onClick={() => w.openPicker(true)}>
               <GoogleMark /> <span className="hide-sm">Continue with Google</span><span className="show-sm">Sign in</span>
@@ -76,6 +87,7 @@ export function Shell() {
           )}
         </header>
         <Outlet />
+        {DEBUG ? <div className="cq-debug">{w.google.debug}</div> : null}
         <footer className="site-foot">
           <div className="row" style={{ gap: 10 }}>
             <Sigil size={26} />

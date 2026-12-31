@@ -22,7 +22,7 @@ type Ctx = {
   connecting: boolean;
   balance: number | null;
   connect: (name: string) => Promise<void>;
-  google: { ready: boolean; signIn: () => void; loading: boolean; error: string | null };
+  google: { ready: boolean; signIn: () => void; loading: boolean; error: string | null; pending: boolean; debug: string };
   useGuest: () => void;
   disconnect: () => Promise<void>;
   refreshBalance: () => Promise<void>;
@@ -193,14 +193,14 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       connecting,
       balance,
       connect,
-      google: { ready: g.ready, signIn: g.signIn, loading: g.loading, error: g.error },
+      google: { ready: g.ready, signIn: g.signIn, loading: g.loading, error: g.error, pending: g.pending, debug: g.debug },
       useGuest,
       disconnect,
       refreshBalance,
       pickerOpen,
       openPicker,
     }),
-    [options, address, active, connecting, balance, connect, g.ready, g.signIn, g.loading, g.error, useGuest, disconnect, refreshBalance, pickerOpen],
+    [options, address, active, connecting, balance, connect, g.ready, g.signIn, g.loading, g.error, g.pending, g.debug, useGuest, disconnect, refreshBalance, pickerOpen],
   );
   return <WalletCtx.Provider value={value}>{children}</WalletCtx.Provider>;
 }

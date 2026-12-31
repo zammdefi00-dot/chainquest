@@ -2,10 +2,10 @@
 // Solana wallet. The site signs its devnet transactions with that wallet, the same
 // way it signs with Phantom or the guest key. The App ID is public by design.
 import { PrivyProvider, useLoginWithOAuth, usePrivy } from "@privy-io/react-auth";
-import { useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
+import { useCreateWallet, useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
 import { createSolanaRpc, createSolanaRpcSubscriptions } from "@solana/kit";
 import { PublicKey, Transaction, VersionedTransaction } from "@solana/web3.js";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { RPC_URL as RPC } from "../chain/net";
 import type { Signer } from "../chain/store";
 
@@ -32,16 +32,33 @@ const toBytes = (tx: Transaction | VersionedTransaction) =>
   tx instanceof VersionedTransaction ? tx.serialize() : tx.serialize({ requireAllSignatures: false, verifySignatures: false });
 
 export function useGoogleWallet() {
-  const { ready, authenticated, logout } = usePrivy();
-  const { wallets } = useWallets();
+  const { ready, authenticated, user, logout } = usePrivy();
+  const { ready: walletsReady, wallets } = useWallets();
   const { signTransaction } = useSignTransaction();
+  const { createWallet } = useCreateWallet();
   const wallet = authenticated ? wallets.find((w) => (w.standardWallet?.name ?? "").toLowerCase().includes("privy")) ?? wallets[0] : undefined;
   const address = wallet?.address;
+  const walletRef = useRef(wallet);
+  walletRef.current = wallet;
+  const [error, setError] = useState<string | null>(null);
+
+  // Signed in but no Solana wallet yet (Privy didn't make one on login): make it now.
+  const hasSolana = !!user?.linkedAccounts.some((a) => a.type === "wallet" && "chainType" in a && a.chainType === "solana");
+  const creating = useRef(false);
+  useEffect(() => {
+    if (!ready || !authenticated || !walletsReady || wallet || hasSolana || creating.current) return;
+    creating.current = true;
+    createWallet()
+      .catch(() => setError("Signed in, but your wallet couldn't be created. Please try again."))
+      .finally(() => (creating.current = false));
+  }, [ready, authenticated, walletsReady, wallet, hasSolana, createWallet]);
 
   const signer = useMemo<Signer | null>(() => {
-    if (!wallet || !address) return null;
+    if (!address) return null;
     const sign = async <T extends Transaction | VersionedTransaction>(tx: T): Promise<T> => {
-      const { signedTransaction } = await signTransaction({ transaction: toBytes(tx), wallet, chain: "solana:devnet" });
+      const w = walletRef.current;
+      if (!w) throw new Error("Your Google wallet isn't ready yet. Try again in a moment.");
+      const { signedTransaction } = await signTransaction({ transaction: toBytes(tx), wallet: w, chain: "solana:devnet" });
       return (tx instanceof VersionedTransaction ? VersionedTransaction.deserialize(signedTransaction) : Transaction.from(signedTransaction)) as T;
     };
     return {
@@ -58,7 +75,6 @@ export function useGoogleWallet() {
 
   // This hook must stay mounted on every page: when Google sends the player back, it is what
   // finishes the sign-in. (Mounted only inside the sign-in window, the login never completed.)
-  const [error, setError] = useState<string | null>(null);
   const { initOAuth, loading } = useLoginWithOAuth({ onError: () => setError("Google sign-in didn't finish. Please try again.") });
   const signIn = useCallback(async () => {
     setError(null);
@@ -68,7 +84,9 @@ export function useGoogleWallet() {
       setError("Couldn't reach Google. Check your connection and try again.");
     }
   }, [initOAuth]);
-  return { ready, signer, signIn, signOut: logout, loading, error };
+  // Signed in with Google, wallet still on its way.
+  const pending = ready && authenticated && !signer && !error;
+  return { ready, signer, signIn, signOut: logout, loading, error, pending, debug: `ready=${ready} signedIn=${authenticated} walletsReady=${walletsReady} wallets=${wallets.length} solana=${hasSolana} accounts=${user?.linkedAccounts.map((a) => a.type + ("chainType" in a ? `:${a.chainType}` : "")).join(",") || "-"} err=${error ?? "-"}` };
 }
 
 /** Google's "G" on a white tile, for sign-in buttons. */
