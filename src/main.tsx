@@ -11,6 +11,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { DataProvider } from "./chain/data";
 import { Admin } from "./pages/Admin";
+import { Arcade } from "./pages/Arcade";
 import { Board } from "./pages/Board";
 import { Create } from "./pages/Create";
 import { Hub } from "./pages/Hub";
@@ -41,6 +42,7 @@ if (!moveHome()) createRoot(document.getElementById("root")!).render(
                 <Route path="board" element={<Board />} />
                 <Route path="me" element={<Me />} />
                 <Route path="admin" element={<Admin />} />
+                <Route path="arcade" element={<Arcade />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>

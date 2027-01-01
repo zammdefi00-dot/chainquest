@@ -15,11 +15,15 @@ const NAV = [
   { to: "/", label: "Hub", icon: I.hub, end: true },
   { to: "/quests", label: "Quests", icon: I.compass },
   { to: "/create", label: "Create", icon: I.plus },
+  { to: "/arcade", label: "Arcade", icon: I.gamepad },
   { to: "/board", label: "Leaderboard", icon: I.trophy },
   { to: "/me", label: "Profile", icon: I.user },
 ];
 
-const CRUMB: Record<string, string> = { "": "Hub", quests: "Quest board", create: "Forge a quest", board: "Leaderboard", me: "Your profile", q: "Quest", scan: "Checkpoint" };
+// Phones get five tabs with the Arcade in the middle; Create stays one tap away on the Hub and Quests pages.
+const MOBILE_NAV = ["/", "/quests", "/arcade", "/board", "/me"].map((to) => NAV.find((n) => n.to === to)!);
+
+const CRUMB: Record<string, string> = { arcade: "Arcade", "": "Hub", quests: "Quest board", create: "Forge a quest", board: "Leaderboard", me: "Your profile", q: "Quest", scan: "Checkpoint" };
 
 // Add ?cqdebug=1 to the address once to show sign-in status at the bottom of the page (cleared with ?cqdebug=0).
 const DEBUG = (() => {
@@ -103,8 +107,8 @@ export function Shell() {
         </footer>
       </div>
       <nav className="mobile-nav">
-        {NAV.map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `${isActive ? "active" : ""} ${n.to === "/create" ? "create" : ""}`}>
+        {MOBILE_NAV.map((n) => (
+          <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `${isActive ? "active" : ""} ${n.to === "/arcade" ? "create" : ""}`}>
             <n.icon />
             {n.label === "Leaderboard" ? "Ranks" : n.label}
           </NavLink>
